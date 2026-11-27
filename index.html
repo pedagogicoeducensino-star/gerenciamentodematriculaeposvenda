@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Educ Centro de Ensino — Gestão de Matrículas & Pós-Venda</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --educ-orange: #ff6b00;
+      --educ-orange-hover: #e55d00;
+      --educ-gold: #d4af37;
+      --educ-cream: #fffdf5;
+      --educ-dark: #262626;
+    }
+    body { background-color: var(--educ-cream); color: var(--educ-dark); font-family: 'Segoe UI', system-ui, sans-serif; }
+    .navbar-educ { background: linear-gradient(90deg, #ff6b00 0%, #ff9800 100%); box-shadow: 0 2px 10px rgba(0,0,0,.1); }
+    .btn-educ { background-color: var(--educ-orange); border-color: var(--educ-orange); color: #fff; font-weight: 600; }
+    .btn-educ:hover { background-color: var(--educ-orange-hover); border-color: var(--educ-orange-hover); color: #fff; }
+    .card-kpi { border: none; border-left: 4px solid var(--educ-orange); border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+    .card-kpi.gold { border-left-color: var(--educ-gold); }
+    .card-kpi.danger { border-left-color: #dc3545; }
+    .card-kpi.success { border-left-color: #198754; }
+    .code-box { font-family: 'Consolas', monospace; font-size: 1.25rem; letter-spacing: 2px; background: #fff3e0; border: 2px dashed var(--educ-orange); color: #b84a00; padding: 10px 16px; border-radius: 8px; display: inline-block; font-weight: 700; }
+    .timeline-item { border-left: 3px solid var(--educ-orange); padding-left: 16px; padding-bottom: 16px; position: relative; }
+    .timeline-item::before { content: ''; width: 12px; height: 12px; background: var(--educ-gold); border: 2px solid var(--educ-orange); border-radius: 50%; position: absolute; left: -7.5px; top: 4px; }
+    #loadingOverlay { position: fixed; inset: 0; background: rgba(255,253,245,.82); z-index: 2000; display: none; align-items: center; justify-content: center; }
+    .module-pill.disabled-phase { opacity: .55; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+<div id="loadingOverlay">
+  <div class="text-center">
+    <div class="spinner-border" style="color: var(--educ-orange); width: 3rem; height: 3rem;" role="status"></div>
+    <p class="mt-2 fw-semibold text-secondary">Processando no servidor Educ...</p>
+  </div>
+</div>
+
+<!-- ==================== TELA DE LOGIN ==================== -->
+<div id="telaLogin" class="container py-5">
+  <div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="col-md-5 col-lg-4">
+      <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="p-4 text-center text-white" style="background: linear-gradient(135deg, #ff6b00, #d4af37);">
+          <i class="fa-solid fa-graduation-cap fa-2x mb-2"></i>
+          <h4 class="mb-0 fw-bold">Educ Centro de Ensino</h4>
+          <small>Controle de Matrículas, Pós-Venda e Aditivos</small>
+        </div>
+        <div class="card-body p-4 bg-white">
+          <form id="formLogin">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">E-mail funcional</label>
+              <input type="email" id="loginEmail" class="form-control" placeholder="nome@educ.com" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Senha individual</label>
+              <input type="password" id="loginSenha" class="form-control" placeholder="••••••" required>
+            </div>
+            <div id="loginErro" class="alert alert-danger py-2 small d-none"></div>
+            <button type="submit" class="btn btn-educ w-100 py-2">
+              <i class="fa-solid fa-right-to-bracket me-2"></i>Entrar no Sistema
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== APLICAÇÃO PRINCIPAL ==================== -->
+<div id="telaApp" class="d-none">
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-educ">
+    <div class="container-fluid px-4">
+      <span class="navbar-brand fw-bold">
+        <i class="fa-solid fa-shield-halved me-2"></i>Portal Operacional Educ
+      </span>
+      <div class="d-flex align-items-center gap-3 text-white">
+        <div class="text-end lh-sm">
+          <div id="navUserName" class="fw-bold small"></div>
+          <span id="navUserPerfil" class="badge bg-light text-dark" style="font-size:.7rem;"></span>
+        </div>
+        <button class="btn btn-sm btn-outline-light" onclick="logout()">
+          <i class="fa-solid fa-power-off me-1"></i>Sair
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid px-4 py-4">
+    <!-- Barra de Módulos (Arquitetura em 4 Fases) -->
+    <ul class="nav nav-pills mb-4 gap-2">
+      <li class="nav-item">
+        <button class="nav-link active fw-semibold" style="background-color: var(--educ-orange);">
+          <i class="fa-solid fa-file-signature me-1"></i>1. Protocolos & Entrega
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link bg-white text-secondary border module-pill disabled-phase" title="Será ativado na Fase 2">
+          <i class="fa-solid fa-scale-balanced me-1"></i>2. Conferência Contratual (Fase 2)
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link bg-white text-secondary border module-pill disabled-phase" title="Será ativado na Fase 3">
+          <i class="fa-solid fa-headset me-1"></i>3. Pós-Venda & WhatsApp (Fase 3)
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link bg-white text-secondary border module-pill disabled-phase" title="Será ativado na Fase 4">
+          <i class="fa-solid fa-calculator me-1"></i>4. Aditivos & Reposições (Fase 4)
+        </button>
+      </li>
+    </ul>
+
+    <!-- Cards de Indicadores -->
+    <div class="row g-3 mb-4" id="kpiRow"></div>
+
+    <!-- Barra de Ações e Filtros -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4">
+      <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex flex-wrap gap-2">
+          <button id="btnNovaEntrega" class="btn btn-educ" onclick="abrirModalEntrega()">
+            <i class="fa-solid fa-paper-plane me-1"></i>Entregar Matrícula à Secretaria
+          </button>
+          <button id="btnReceberCodigo" class="btn btn-dark d-none" onclick="abrirModalReceber()">
+            <i class="fa-solid fa-key me-1"></i>Confirmar Recebimento (Código)
+          </button>
+          <button id="btnNovoUsuario" class="btn btn-outline-secondary d-none" onclick="abrirModalUsuario()">
+            <i class="fa-solid fa-user-plus me-1"></i>Novo Usuário
+          </button>
+          <button class="btn btn-outline-secondary" onclick="carregarDashboard()">
+            <i class="fa-solid fa-rotate"></i>
+          </button>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          <input type="text" id="filtroBusca" class="form-control form-control-sm" style="width:220px;"
+                 placeholder="Buscar aluno, matrícula ou vendedor..." oninput="renderTabela()">
+          <select id="filtroStatus" class="form-select form-select-sm" style="width:210px;" onchange="renderTabela()">
+            <option value="">Todos os status</option>
+            <option value="AGUARDANDO_RECEBIMENTO">Aguardando Recebimento</option>
+            <option value="CORRIGIDA_AGUARDANDO_CONFERENCIA">Corrigida (Aguard. Receb.)</option>
+            <option value="RECEBIDA_EM_CONFERENCIA">Em Conferência</option>
+            <option value="DEVOLVIDA_CORRECAO">Devolvida (Pendência 72h)</option>
+            <option value="LIBERADA_POS_VENDA">Aprovada / Pós-Venda</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabela Principal -->
+    <div class="card border-0 shadow-sm rounded-3">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Matrícula</th>
+              <th>Aluno / Responsável</th>
+              <th>Curso / Horário</th>
+              <th>Vendedor</th>
+              <th>Status & Prazos (SLA)</th>
+              <th>Protocolo Ativo</th>
+              <th class="text-end">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyMatriculas"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL 1: ENTREGAR MATRÍCULA ==================== -->
+<div class="modal fade" id="modalEntrega" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header text-white" style="background: var(--educ-orange);">
+        <h5 class="modal-title"><i class="fa-solid fa-paper-plane me-2"></i>Entregar Matrícula à Secretaria</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="formEntrega">
+        <div class="modal-body row g-3">
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Nº Matrícula *</label>
+            <input type="text" id="entMatId" class="form-control" placeholder="Ex: 0254" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Data da Matrícula</label>
+            <input type="date" id="entDataMat" class="form-control">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Telefone / WhatsApp *</label>
+            <input type="text" id="entFone" class="form-control" placeholder="(79) 99999-9999" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Nome do Aluno *</label>
+            <input type="text" id="entAluno" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Responsável Financeiro *</label>
+            <input type="text" id="entResp" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Curso Contratado *</label>
+            <input type="text" id="entCurso" class="form-control" placeholder="Ex: Assistente Administrativo" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Dias e Horário</label>
+            <input type="text" id="entHorario" class="form-control" placeholder="Ex: Terça e Quinta - 14h às 16h">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Observações comerciais</label>
+            <textarea id="entObs" class="form-control" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-educ">Gerar Protocolo de Entrega</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL 2: RECEBER VIA CÓDIGO ==================== -->
+<div class="modal fade" id="modalReceber" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-dark text-white">
+        <h5 class="modal-title"><i class="fa-solid fa-key me-2"></i>Recebimento de Matrícula</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="formReceber">
+        <div class="modal-body">
+          <p class="small text-muted">Informe o número da matrícula e o código de uso único fornecido pelo vendedor.</p>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Nº da Matrícula</label>
+            <input type="text" id="recMatId" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Código de Entrega</label>
+            <input type="text" id="recCodigo" class="form-control text-uppercase fw-bold" placeholder="ED-XXXX-XXXX" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-dark">Validar e Receber</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL 3: DEVOLVER PARA CORREÇÃO (72H) ==================== -->
+<div class="modal fade" id="modalDevolver" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title"><i class="fa-solid fa-triangle-exclamation me-2"></i>Devolver Matrícula para Correção</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="formDevolver">
+        <input type="hidden" id="devMatId">
+        <div class="modal-body">
+          <p class="small text-muted">Selecione os itens inconsistentes. O sistema gerará um código exclusivo de devolução e abrirá o prazo de <strong>72 horas</strong> para o vendedor.</p>
+          <div class="row g-2 mb-3" id="listaChecklistDevolucao"></div>
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Descrição detalhada do que precisa ser corrigido *</label>
+            <textarea id="devDetalhe" class="form-control" rows="3" required placeholder="Descreva exatamente a divergência encontrada..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-danger">Confirmar Devolução e Gerar Código</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL 4: CORRIGIR E REENVIAR (TRAVA POR CÓDIGO) ==================== -->
+<div class="modal fade" id="modalCorrigir" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-warning text-dark">
+        <h5 class="modal-title fw-bold"><i class="fa-solid fa-wrench me-2"></i>Corrigir e Reenviar Matrícula</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="formCorrigir">
+        <input type="hidden" id="corMatId">
+        <div class="modal-body">
+          <div id="corMotivoAlerta" class="alert alert-danger small"></div>
+          <div class="p-3 mb-3 rounded border border-warning bg-light">
+            <label class="form-label fw-bold text-danger">Código de Devolução (Obrigatório para desbloquear envio) *</label>
+            <input type="text" id="corCodigo" class="form-control text-uppercase fw-bold" placeholder="ED-XXXX-XXXX" required>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Aluno</label>
+              <input type="text" id="corAluno" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Responsável</label>
+              <input type="text" id="corResp" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Telefone / WhatsApp</label>
+              <input type="text" id="corFone" class="form-control">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Curso</label>
+              <input type="text" id="corCurso" class="form-control">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Dias / Horário</label>
+              <input type="text" id="corHorario" class="form-control">
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">O que foi corrigido? (Fica gravado na auditoria)</label>
+              <textarea id="corNota" class="form-control" rows="2" required></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-educ">Validar Código e Reenviar à Secretaria</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL 5: PROTOCOLO GERADO ==================== -->
+<div class="modal fade" id="modalProtocoloResult" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content text-center p-4">
+      <i class="fa-solid fa-circle-check text-success fa-3x mb-2"></i>
+      <h5 id="protoTitulo" class="fw-bold">Protocolo Gerado</h5>
+      <p id="protoSubtitulo" class="small text-muted mb-3"></p>
+      <div class="mb-3">
+        <span id="protoCodigoExibido" class="code-box"></span>
+      </div>
+      <div class="d-flex justify-content-center gap-2">
+        <button class="btn btn-outline-dark btn-sm" onclick="copiarCodigoModal()">
+          <i class="fa-regular fa-copy me-1"></i>Copiar Código
+        </button>
+        <button class="btn btn-educ btn-sm" data-bs-dismiss="modal">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL 6: LINHA DO TEMPO ==================== -->
+<div class="modal fade" id="modalTimeline" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header text-white" style="background: var(--educ-dark);">
+        <h5 class="modal-title"><i class="fa-solid fa-clock-rotate-left me-2"></i>Linha do Tempo — Matrícula <span id="tlMatId"></span></h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="tlBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL 7: NOVO USUÁRIO (GERÊNCIA) ==================== -->
+<div class="modal fade" id="modalUsuario" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-dark text-white">
+        <h5 class="modal-title"><i class="fa-solid fa-user-plus me-2"></i>Cadastrar Funcionário</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="formUsuario">
+        <div class="modal-body">
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Nome Completo</label>
+            <input type="text" id="usrNome" class="form-control" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label fw-semibold">E-mail de Acesso</label>
+            <input type="email" id="usrEmail" class="form-control" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Senha Inicial</label>
+            <input type="password" id="usrSenha" class="form-control" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Perfil</label>
+            <select id="usrPerfil" class="form-select">
+              <option value="VENDEDOR">Vendedor / Comercial</option>
+              <option value="SECRETARIA">Secretaria / Pós-Venda</option>
+              <option value="GERENCIA">Gerência / Coordenação</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-educ">Salvar Usuário</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // >>> COLE AQUI A URL DO SEU WEB APP DO GOOGLE APPS SCRIPT <<<
+  const API_URL = "COLE_SUA_URL_DO_GAS_AQUI";
+
+  const ITENS_CONFERENCIA = [
+    "Dados pessoais do aluno", "Dados do responsável", "CPF e RG",
+    "Telefone e WhatsApp", "Endereço", "Curso contratado",
+    "Dias e horários", "Contrato não recebido", "Documentação incompleta",
+    "Informações financeiras inconsistentes"
+  ];
+
+  let STATE = {
+    token: sessionStorage.getItem('educ_token') || null,
+    user: JSON.parse(sessionStorage.getItem('educ_user') || 'null'),
+    matriculas: [],
+    metricas: {}
+  };
+
+  // Inicialização
+  window.addEventListener('DOMContentLoaded', () => {
+    renderChecklistDevolucao();
+    if (STATE.token && STATE.user) {
+      entrarNoPainel();
+    }
+  });
+
+  // Comunicação sem preflight CORS com Google Apps Script
+  async function apiCall(payload) {
+    toggleLoading(true);
+    try {
+      const resp = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ token: STATE.token }, payload))
+      });
+      const data = await resp.json();
+      if (data.authError) {
+        alert(data.msg);
+        logout();
+        return null;
+      }
+      return data;
+    } catch (err) {
+      alert('Falha de comunicação com o servidor .gs. Verifique a API_URL.\nDetalhes: ' + err.message);
+      return null;
+    } finally {
+      toggleLoading(false);
+    }
+  }
+
+  function toggleLoading(show) {
+    document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none';
+  }
+
+  // LOGIN / LOGOUT
+  document.getElementById('formLogin').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const erroBox = document.getElementById('loginErro');
+    erroBox.classList.add('d-none');
+    const res = await apiCall({
+      action: 'login',
+      email: document.getElementById('loginEmail').value,
+      senha: document.getElementById('loginSenha').value
+    });
+    if (!res) return;
+    if (!res.ok) {
+      erroBox.textContent = res.msg;
+      erroBox.classList.remove('d-none');
+      return;
+    }
+    STATE.token = res.token;
+    STATE.user = res.user;
+    sessionStorage.setItem('educ_token', res.token);
+    sessionStorage.setItem('educ_user', JSON.stringify(res.user));
+    entrarNoPainel();
+  });
+
+  function entrarNoPainel() {
+    document.getElementById('telaLogin').classList.add('d-none');
+    document.getElementById('telaApp').classList.remove('d-none');
+    document.getElementById('navUserName').textContent = STATE.user.nome;
+    document.getElementById('navUserPerfil').textContent = STATE.user.perfil;
+
+    const p = STATE.user.perfil;
+    document.getElementById('btnReceberCodigo').classList.toggle('d-none', p === 'VENDEDOR');
+    document.getElementById('btnNovoUsuario').classList.toggle('d-none', p !== 'GERENCIA');
+    carregarDashboard();
+  }
+
+  function logout() {
+    sessionStorage.clear();
+    STATE = { token: null, user: null, matriculas: [], metricas: {} };
+    document.getElementById('telaApp').classList.add('d-none');
+    document.getElementById('telaLogin').classList.remove('d-none');
+  }
+
+  // DASHBOARD
+  async function carregarDashboard() {
+    const res = await apiCall({ action: 'dashboard' });
+    if (!res || !res.ok) return;
+    STATE.matriculas = res.matriculas || [];
+    STATE.metricas = res.metricas || {};
+    renderKPIs();
+    renderTabela();
+  }
+
+  function renderKPIs() {
+    const m = STATE.metricas;
+    const isGestao = STATE.user.perfil !== 'VENDEDOR';
+    const cards = [
+      { label: 'Matrículas Entregues', val: m.total || 0, cls: '' },
+      { label: 'Aprovadas / Pós-Venda', val: m.aprovadas || 0, cls: 'success' },
+      { label: 'Devolvidas (Pendências)', val: m.devolvidas || 0, cls: 'danger' },
+      { label: 'Aguardando Receb. / Conf.', val: (m.aguardando_recebimento || 0) + (m.em_conferencia || 0), cls: 'gold' }
+    ];
+    if (isGestao) {
+      cards.push({ label: 'Índice de Conformidade', val: (m.indice_conformidade ?? 100) + '%', cls: 'success' });
+    }
+    const colClass = isGestao ? 'col-6 col-md' : 'col-6 col-md-3';
+    document.getElementById('kpiRow').innerHTML = cards.map(c => `
+      <div class="${colClass}">
+        <div class="card card-kpi ${c.cls} p-3 bg-white h-100">
+          <div class="small text-muted fw-semibold">${c.label}</div>
+          <div class="fs-3 fw-bold mt-1">${c.val}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderTabela() {
+    const busca = document.getElementById('filtroBusca').value.trim().toLowerCase();
+    const stFiltro = document.getElementById('filtroStatus').value;
+    const perfil = STATE.user.perfil;
+
+    const filtradas = STATE.matriculas.filter(m => {
+      const txt = `${m.matricula_id} ${m.aluno_nome} ${m.responsavel_nome} ${m.vendedor_nome} ${m.curso_nome}`.toLowerCase();
+      return (!busca || txt.includes(busca)) && (!stFiltro || m.status_atual === stFiltro);
+    });
+
+    const tbody = document.getElementById('tbodyMatriculas');
+    if (filtradas.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">Nenhuma matrícula encontrada.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtradas.map(m => {
+      const badge = formatarStatus(m.status_atual);
+      const slaInfo = formatarPrazos(m);
+      const protoHtml = m.protocolo_ativo
+        ? `<span class="badge bg-warning text-dark font-monospace">${esc(m.protocolo_ativo.codigo)}</span>
+           <div class="small text-muted" style="font-size:.7rem;">${m.protocolo_ativo.tipo}</div>`
+        : `<span class="text-muted small">—</span>`;
+
+      let botoes = '';
+      // Secretaria / Gerência: Receber com código
+      if (perfil !== 'VENDEDOR' && (m.status_atual === 'AGUARDANDO_RECEBIMENTO' || m.status_atual === 'CORRIGIDA_AGUARDANDO_CONFERENCIA')) {
+        botoes += `<button class="btn btn-sm btn-dark me-1" onclick="abrirModalReceber('${esc(m.matricula_id)}')" title="Confirmar Recebimento"><i class="fa-solid fa-key"></i></button>`;
+      }
+      // Secretaria / Gerência: Aprovar ou Devolver
+      if (perfil !== 'VENDEDOR' && m.status_atual === 'RECEBIDA_EM_CONFERENCIA') {
+        botoes += `<button class="btn btn-sm btn-success me-1" onclick="aprovarMatricula('${esc(m.matricula_id)}')" title="Aprovar Conferência"><i class="fa-solid fa-check"></i></button>`;
+        botoes += `<button class="btn btn-sm btn-danger me-1" onclick="abrirModalDevolver('${esc(m.matricula_id)}')" title="Devolver para Correção"><i class="fa-solid fa-rotate-left"></i></button>`;
+      }
+      // Vendedor / Gerência: Corrigir devolvida
+      if (m.status_atual === 'DEVOLVIDA_CORRECAO' && (perfil === 'GERENCIA' || String(m.vendedor_id) === String(STATE.user.id))) {
+        botoes += `<button class="btn btn-sm btn-warning me-1 fw-semibold" onclick="abrirModalCorrigir('${esc(m.matricula_id)}')">Corrigir</button>`;
+      }
+      // Todos: Linha do Tempo
+      botoes += `<button class="btn btn-sm btn-outline-secondary" onclick="verTimeline('${esc(m.matricula_id)}')" title="Linha do Tempo"><i class="fa-solid fa-clock-rotate-left"></i></button>`;
+
+      return `
+        <tr>
+          <td class="fw-bold">#${esc(m.matricula_id)}<div class="small text-muted">Ciclo ${m.ciclo_atual || 1}</div></td>
+          <td><div class="fw-semibold">${esc(m.aluno_nome)}</div><div class="small text-muted">Resp: ${esc(m.responsavel_nome)}</div></td>
+          <td><div>${esc(m.curso_nome)}</div><div class="small text-muted">${esc(m.dias_horario || '')}</div></td>
+          <td class="small">${esc(m.vendedor_nome)}</td>
+          <td>${badge}${slaInfo}</td>
+          <td>${protoHtml}</td>
+          <td class="text-end text-nowrap">${botoes}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // AÇÕES DOS MODAIS
+  function abrirModalEntrega() {
+    document.getElementById('formEntrega').reset();
+    document.getElementById('entDataMat').value = new Date().toISOString().split('T')[0];
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEntrega')).show();
+  }
+
+  document.getElementById('formEntrega').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await apiCall({
+      action: 'entregar_matricula',
+      matricula_id: document.getElementById('entMatId').value,
+      data_matricula: document.getElementById('entDataMat').value,
+      telefone_whatsapp: document.getElementById('entFone').value,
+      aluno_nome: document.getElementById('entAluno').value,
+      responsavel_nome: document.getElementById('entResp').value,
+      curso_nome: document.getElementById('entCurso').value,
+      dias_horario: document.getElementById('entHorario').value,
+      observacoes: document.getElementById('entObs').value
+    });
+    if (!res) return;
+    if (!res.ok) return alert(res.msg);
+
+    bootstrap.Modal.getInstance(document.getElementById('modalEntrega')).hide();
+    exibirModalCodigo('Código de Entrega Gerado', 'Encaminhe este código único à Secretaria para confirmar o recebimento.', res.codigo);
+    carregarDashboard();
+  });
+
+  function abrirModalReceber(matId = '') {
+    document.getElementById('formReceber').reset();
+    document.getElementById('recMatId').value = matId;
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalReceber')).show();
+  }
+
+  document.getElementById('formReceber').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await apiCall({
+      action: 'receber_matricula',
+      matricula_id: document.getElementById('recMatId').value,
+      codigo: document.getElementById('recCodigo').value
+    });
+    if (!res) return;
+    alert(res.msg);
+    if (res.ok) {
+      bootstrap.Modal.getInstance(document.getElementById('modalReceber')).hide();
+      carregarDashboard();
+    }
+  });
+
+  function renderChecklistDevolucao() {
+    document.getElementById('listaChecklistDevolucao').innerHTML = ITENS_CONFERENCIA.map((item, idx) => `
+      <div class="col-md-6">
+        <div class="form-check">
+          <input class="form-check-input chk-dev" type="checkbox" value="${esc(item)}" id="chkDev${idx}">
+          <label class="form-check-label small" for="chkDev${idx}">${esc(item)}</label>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function abrirModalDevolver(matId) {
+    document.getElementById('formDevolver').reset();
+    document.getElementById('devMatId').value = matId;
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalDevolver')).show();
+  }
+
+  document.getElementById('formDevolver').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const itens = Array.from(document.querySelectorAll('.chk-dev:checked')).map(c => c.value);
+    const res = await apiCall({
+      action: 'devolver_matricula',
+      matricula_id: document.getElementById('devMatId').value,
+      itens_inconsistentes: itens,
+      detalhe_motivo: document.getElementById('devDetalhe').value
+    });
+    if (!res) return;
+    if (!res.ok) return alert(res.msg);
+
+    bootstrap.Modal.getInstance(document.getElementById('modalDevolver')).hide();
+    exibirModalCodigo('Código de Devolução (Prazo 72h)', 'O vendedor precisará deste código exclusivo para desbloquear a correção.', res.codigo_devolucao);
+    carregarDashboard();
+  });
+
+  function abrirModalCorrigir(matId) {
+    const m = STATE.matriculas.find(x => String(x.matricula_id) === String(matId));
+    if (!m) return;
+    document.getElementById('formCorrigir').reset();
+    document.getElementById('corMatId').value = m.matricula_id;
+    document.getElementById('corAluno').value = m.aluno_nome || '';
+    document.getElementById('corResp').value = m.responsavel_nome || '';
+    document.getElementById('corFone').value = m.telefone_whatsapp || '';
+    document.getElementById('corCurso').value = m.curso_nome || '';
+    document.getElementById('corHorario').value = m.dias_horario || '';
+    document.getElementById('corMotivoAlerta').innerHTML =
+      `<strong>Motivo da devolução:</strong> ${esc(m.motivo_devolucao_atual || 'Não especificado')}`;
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCorrigir')).show();
+  }
+
+  document.getElementById('formCorrigir').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await apiCall({
+      action: 'corrigir_reenviar',
+      matricula_id: document.getElementById('corMatId').value,
+      codigo_devolucao: document.getElementById('corCodigo').value,
+      aluno_nome: document.getElementById('corAluno').value,
+      responsavel_nome: document.getElementById('corResp').value,
+      telefone_whatsapp: document.getElementById('corFone').value,
+      curso_nome: document.getElementById('corCurso').value,
+      dias_horario: document.getElementById('corHorario').value,
+      nota_correcao: document.getElementById('corNota').value
+    });
+    if (!res) return;
+    if (!res.ok) return alert(res.msg);
+
+    bootstrap.Modal.getInstance(document.getElementById('modalCorrigir')).hide();
+    exibirModalCodigo('Novo Código de Entrega Gerado', 'Correção registrada! Envie este novo protocolo para a Secretaria conferir.', res.novo_codigo_entrega);
+    carregarDashboard();
+  });
+
+  async function aprovarMatricula(matId) {
+    if (!confirm(`Confirmar aprovação da matrícula #${matId} para o Pós-venda?`)) return;
+    const res = await apiCall({ action: 'aprovar_matricula', matricula_id: matId });
+    if (res && res.ok) carregarDashboard();
+    else if (res) alert(res.msg);
+  }
+
+  async function verTimeline(matId) {
+    const res = await apiCall({ action: 'timeline', matricula_id: matId });
+    if (!res || !res.ok) return;
+    document.getElementById('tlMatId').textContent = '#' + matId;
+    document.getElementById('tlBody').innerHTML = (res.eventos || []).map(ev => `
+      <div class="timeline-item">
+        <div class="d-flex justify-content-between">
+          <strong class="text-dark">${esc(ev.acao.replace(/_/g, ' '))}</strong>
+          <span class="small text-muted">${formatarDataHora(ev.data_hora)}</span>
+        </div>
+        <div class="small text-secondary mb-1"><i class="fa-solid fa-user me-1"></i>${esc(ev.usuario_nome)}</div>
+        <div class="small bg-light p-2 rounded border">${esc(ev.detalhes_antes_depois)}</div>
+      </div>
+    `).join('') || '<p class="text-muted">Sem eventos registrados.</p>';
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalTimeline')).show();
+  }
+
+  function abrirModalUsuario() {
+    document.getElementById('formUsuario').reset();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalUsuario')).show();
+  }
+
+  document.getElementById('formUsuario').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await apiCall({
+      action: 'cadastrar_usuario',
+      nome: document.getElementById('usrNome').value,
+      email: document.getElementById('usrEmail').value,
+      senha: document.getElementById('usrSenha').value,
+      perfil: document.getElementById('usrPerfil').value
+    });
+    if (!res) return;
+    alert(res.msg);
+    if (res.ok) bootstrap.Modal.getInstance(document.getElementById('modalUsuario')).hide();
+  });
+
+  // HELPERS DE FORMATAÇÃO
+  function exibirModalCodigo(titulo, subtitulo, codigo) {
+    document.getElementById('protoTitulo').textContent = titulo;
+    document.getElementById('protoSubtitulo').textContent = subtitulo;
+    document.getElementById('protoCodigoExibido').textContent = codigo;
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalProtocoloResult')).show();
+  }
+
+  function copiarCodigoModal() {
+    const txt = document.getElementById('protoCodigoExibido').textContent;
+    navigator.clipboard.writeText(txt);
+    alert('Código ' + txt + ' copiado!');
+  }
+
+  function formatarStatus(st) {
+    const map = {
+      AGUARDANDO_RECEBIMENTO: ['bg-secondary', 'Aguardando Recebimento'],
+      RECEBIDA_EM_CONFERENCIA: ['bg-info text-dark', 'Em Conferência'],
+      DEVOLVIDA_CORRECAO: ['bg-danger', 'Devolvida — Corrigir'],
+      CORRIGIDA_AGUARDANDO_CONFERENCIA: ['bg-primary', 'Corrigida (Reenviada)'],
+      LIBERADA_POS_VENDA: ['bg-success', 'Aprovada (Pós-Venda)']
+    };
+    const [cls, txt] = map[st] || ['bg-dark', st];
+    return `<span class="badge ${cls}">${txt}</span>`;
+  }
+
+  function formatarPrazos(m) {
+    const agora = Date.now();
+    let html = '';
+    if (m.status_atual === 'DEVOLVIDA_CORRECAO' && m.prazo_correcao_72h) {
+      const lim = new Date(m.prazo_correcao_72h).getTime();
+      const diffH = Math.round((lim - agora) / 3600000);
+      const cls = diffH < 0 ? 'text-danger fw-bold' : (diffH <= 12 ? 'text-warning fw-bold' : 'text-muted');
+      html += `<div class="small ${cls}" style="font-size:.75rem;">
+        <i class="fa-regular fa-clock me-1"></i>${diffH < 0 ? 'Prazo 72h vencido!' : 'Restam ' + diffH + 'h p/ correção'}
+      </div>`;
+    } else if (m.status_atual !== 'POS_VENDA_CONCLUIDO' && m.sla_pos_venda_limite) {
+      const lim = new Date(m.sla_pos_venda_limite).getTime();
+      const vencido = lim < agora;
+      html += `<div class="small ${vencido ? 'text-danger fw-bold' : 'text-muted'}" style="font-size:.75rem;">
+        SLA Pós-venda (24h úteis): ${formatarDataHora(m.sla_pos_venda_limite)}
+      </div>`;
+    }
+    return html;
+  }
+
+  function formatarDataHora(iso) {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    return isNaN(d.getTime()) ? iso : d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+  }
+
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+</script>
+</body>
+</html>
