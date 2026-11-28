@@ -1,0 +1,105 @@
+:root {
+  --educ-orange: #ff6b00;
+  --educ-orange-hover: #e55d00;
+  --educ-gold: #d4af37;
+  --educ-cream: #fffdf5;
+  --educ-dark: #262626;
+}
+body {
+  background-color: var(--educ-cream);
+  color: var(--educ-dark);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+.navbar-educ {
+  background: linear-gradient(90deg, #ff6b00 0%, #ff9800 100%);
+  box-shadow: 0 2px 10px rgba(0,0,0,.1);
+}
+.btn-educ {
+  background-color: var(--educ-orange);
+  border-color: var(--educ-orange);
+  color: #fff;
+  font-weight: 600;
+}
+.btn-educ:hover {
+  background-color: var(--educ-orange-hover);
+  border-color: var(--educ-orange-hover);
+  color: #fff;
+}
+.nav-pills .nav-link {
+  color: #555;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  font-weight: 600;
+}
+.nav-pills .nav-link.active {
+  background-color: var(--educ-orange);
+  border-color: var(--educ-orange);
+  color: #fff;
+}
+.card-kpi {
+  border: none;
+  border-left: 4px solid var(--educ-orange);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.card-kpi.gold { border-left-color: var(--educ-gold); }
+.card-kpi.danger { border-left-color: #dc3545; }
+.card-kpi.success { border-left-color: #198754; }
+.code-box {
+  font-family: 'Consolas', monospace;
+  font-size: 1.35rem;
+  letter-spacing: 2px;
+  background: #fff3e0;
+  border: 2px dashed var(--educ-orange);
+  color: #b84a00;
+  padding: 10px 18px;
+  border-radius: 8px;
+  display: inline-block;
+  font-weight: 700;
+}
+.timeline-item {
+  border-left: 3px solid var(--educ-orange);
+  padding-left: 16px;
+  padding-bottom: 16px;
+  position: relative;
+}
+.timeline-item::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background: var(--educ-gold);
+  border: 2px solid var(--educ-orange);
+  border-radius: 50%;
+  position: absolute;
+  left: -7.5px;
+  top: 4px;
+}
+#loadingOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255,253,245,.85);
+  z-index: 3000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.conf-item {
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #fff;
+}
+.conf-item.inconsistente { border-color: #dc3545; background: #fff5f5; }
+.conf-item.conforme { border-color: #198754; background: #f4fbf7; }
+.etapa-card { border-left: 4px solid var(--educ-gold); }
+pre.occ-box {
+  white-space: pre-wrap;
+  font-family: 'Segoe UI', sans-serif;
+  font-size: .86rem;
+  background: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  padding: 12px;
+  max-height: 260px;
+  overflow-y: auto;
+}
