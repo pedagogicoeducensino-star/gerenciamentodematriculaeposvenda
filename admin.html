@@ -9,13 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
-    :root {
-      --educ-orange: #ff6b00;
-      --educ-orange-hover: #e55d00;
-      --educ-gold: #d4af37;
-      --educ-cream: #fffdf5;
-      --educ-dark: #262626;
-    }
+    :root { --educ-orange: #ff6b00; --educ-orange-hover: #e55d00; --educ-gold: #d4af37; --educ-cream: #fffdf5; --educ-dark: #262626; }
     body { background-color: #fffdf5; color: #262626; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; margin: 0; }
     .navbar-educ { background: linear-gradient(90deg, #ff6b00 0%, #ff9800 100%); box-shadow: 0 2px 10px rgba(0,0,0,.12); }
     .btn-educ { background-color: #ff6b00 !important; border-color: #ff6b00 !important; color: #ffffff !important; font-weight: 600; }
@@ -27,16 +21,13 @@
     .card-kpi.danger { border-left-color: #dc3545; }
     .card-kpi.success { border-left-color: #198754; }
     .card-kpi.info { border-left-color: #0dcaf0; }
-    .code-box { font-family: 'Consolas', monospace; font-size: 1.4rem; letter-spacing: 2px; background: #fff3e0; border: 2px dashed #ff6b00; color: #b84a00; padding: 10px 20px; border-radius: 10px; display: inline-block; font-weight: 700; }
     .timeline-item { border-left: 3px solid #ff6b00; padding-left: 16px; padding-bottom: 16px; position: relative; }
     .timeline-item::before { content: ''; width: 12px; height: 12px; background: #d4af37; border: 2px solid #ff6b00; border-radius: 50%; position: absolute; left: -7.5px; top: 4px; }
-    .choice-btn { border: 2px solid #dee2e6; background: #fff; color: #444; font-weight: 600; border-radius: 10px; padding: 10px 14px; transition: all .15s; cursor: pointer; }
-    .choice-btn.active-sim { border-color: #198754; background: #e9f7ef; color: #146c43; }
-    .choice-btn.active-nao { border-color: #ff6b00; background: #fff3e6; color: #b84a00; }
     .alerta-prio-item { border-left: 4px solid #dc3545; background: #fff; border-radius: 8px; padding: 10px 14px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
     .alerta-prio-item.aviso { border-left-color: #ff9800; }
     .swal2-popup { border-radius: 16px !important; font-family: 'Segoe UI', system-ui, sans-serif !important; }
-</style>
+    pre.occ-box { white-space: pre-wrap; font-family: 'Segoe UI', sans-serif; font-size: .84rem; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 10px; max-height: 280px; overflow-y: auto; }
+  </style>
 </head>
 <body style="background-color:#fffdf5;">
 <div id="loadingOverlay" style="display:none;position:fixed;inset:0;background:rgba(255,253,245,.88);z-index:9999;align-items:center;justify-content:center;">
@@ -48,101 +39,51 @@
 
 <nav class="navbar navbar-expand-lg navbar-dark navbar-educ">
   <div class="container-fluid px-4">
-    <span class="navbar-brand fw-bold">
-      <i class="fa-solid fa-crown me-2"></i>Educ — Administrativo / Pedagógico (Master)
-    </span>
+    <span class="navbar-brand fw-bold"><i class="fa-solid fa-crown me-2"></i>Educ — Administrativo / Pedagógico (Master)</span>
     <div class="d-flex align-items-center gap-2 text-white">
-      <a href="secretaria.html" class="btn btn-sm btn-outline-light" title="Atalho opcional">
-        <i class="fa-solid fa-school me-1"></i>Secretaria
-      </a>
-      <a href="comercial.html" class="btn btn-sm btn-outline-light" title="Atalho opcional">
-        <i class="fa-solid fa-briefcase me-1"></i>Comercial
-      </a>
+      <a href="secretaria.html" class="btn btn-sm btn-outline-light"><i class="fa-solid fa-school me-1"></i>Secretaria</a>
+      <a href="comercial.html" class="btn btn-sm btn-outline-light"><i class="fa-solid fa-briefcase me-1"></i>Comercial</a>
       <div class="text-end lh-sm mx-2">
         <div id="navUserName" class="fw-bold small"></div>
         <span id="navUserPerfil" class="badge bg-dark" style="font-size:.7rem;"></span>
       </div>
-      <button class="btn btn-sm btn-light text-dark fw-semibold" onclick="EducAPI.logout()">
-        <i class="fa-solid fa-power-off me-1"></i>Sair
-      </button>
+      <button class="btn btn-sm btn-light text-dark fw-semibold" onclick="EducAPI.logout()"><i class="fa-solid fa-power-off me-1"></i>Sair</button>
     </div>
   </div>
 </nav>
 
 <div class="container-fluid px-4 py-4">
   <ul class="nav nav-pills mb-4 gap-2 flex-wrap" id="adminNav">
-    <li class="nav-item">
-      <button class="nav-link active" onclick="trocarAbaAdmin('admVisao', this)">
-        <i class="fa-solid fa-chart-pie me-1"></i>Central Master &amp; Alertas
-      </button>
-    </li>
-    <li class="nav-item">
-      <button class="nav-link" onclick="trocarAbaAdmin('admUsuarios', this)">
-        <i class="fa-solid fa-users-gear me-1"></i>Senhas &amp; Acessos
-      </button>
-    </li>
-    <li class="nav-item">
-      <button class="nav-link" onclick="trocarAbaAdmin('admVendedores', this)">
-        <i class="fa-solid fa-user-tie me-1"></i>Vendedores (<span id="cntVend">0</span>)
-      </button>
-    </li>
-    <li class="nav-item">
-      <button class="nav-link" onclick="trocarAbaAdmin('admCampanhas', this)">
-        <i class="fa-solid fa-bullhorn me-1"></i>Campanhas (<span id="cntCamp">0</span>)
-      </button>
-    </li>
-    <li class="nav-item">
-      <button class="nav-link" onclick="trocarAbaAdmin('admDisciplinas', this)">
-        <i class="fa-solid fa-book me-1"></i>Disciplinas (<span id="cntDisc">0</span>)
-      </button>
-    </li>
-    <li class="nav-item">
-      <button class="nav-link" onclick="trocarAbaAdmin('admPacotes', this)">
-        <i class="fa-solid fa-boxes-stacked me-1"></i>Pacotes (<span id="cntPac">0</span>)
-      </button>
-    </li>
+    <li class="nav-item"><button class="nav-link active" onclick="trocarAbaAdmin('admVisao', this)"><i class="fa-solid fa-chart-pie me-1"></i>Central Master &amp; Alertas</button></li>
+    <li class="nav-item"><button class="nav-link" onclick="trocarAbaAdmin('admUsuarios', this)"><i class="fa-solid fa-users-gear me-1"></i>Senhas &amp; Acessos</button></li>
+    <li class="nav-item"><button class="nav-link" onclick="trocarAbaAdmin('admVendedores', this)"><i class="fa-solid fa-user-tie me-1"></i>Vendedores (<span id="cntVend">0</span>)</button></li>
+    <li class="nav-item"><button class="nav-link" onclick="trocarAbaAdmin('admCampanhas', this)"><i class="fa-solid fa-bullhorn me-1"></i>Campanhas (<span id="cntCamp">0</span>)</button></li>
+    <li class="nav-item"><button class="nav-link" onclick="trocarAbaAdmin('admDisciplinas', this)"><i class="fa-solid fa-book me-1"></i>Disciplinas (<span id="cntDisc">0</span>)</button></li>
+    <li class="nav-item"><button class="nav-link" onclick="trocarAbaAdmin('admPacotes', this)"><i class="fa-solid fa-boxes-stacked me-1"></i>Pacotes (<span id="cntPac">0</span>)</button></li>
   </ul>
 
-  <!-- ==================== ABA 1: CENTRAL MASTER, ALERTAS E GRÁFICOS ==================== -->
+  <!-- ABA 1 -->
   <section id="admVisao" class="adm-tab">
     <div class="row g-3 mb-4" id="kpiRow"></div>
 
-    <!-- Central de Alertas por Prioridade (Mais antigos primeiro!) -->
     <div class="card border-0 shadow-sm rounded-3 mb-4">
       <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
-        <div class="fw-bold text-danger">
-          <i class="fa-solid fa-bell me-2"></i>Central de Alertas e Prazos (Ordem de Prioridade: Mais Antigos → Mais Recentes)
-        </div>
-        <button class="btn btn-sm btn-outline-secondary" onclick="carregarAdmin()">
-          <i class="fa-solid fa-rotate me-1"></i>Atualizar
-        </button>
+        <div class="fw-bold text-danger"><i class="fa-solid fa-bell me-2"></i>Central de Alertas e Prazos (Ordem de Prioridade: Mais Antigos → Mais Recentes)</div>
+        <button class="btn btn-sm btn-outline-secondary" onclick="carregarAdmin()"><i class="fa-solid fa-rotate me-1"></i>Atualizar</button>
       </div>
       <div class="card-body bg-light" id="centralAlertasBox"></div>
     </div>
 
-    <!-- Gráficos Analíticos -->
     <div class="row g-3 mb-4">
-      <div class="col-lg-5">
-        <div class="card border-0 shadow-sm rounded-3 p-3 h-100">
-          <h6 class="fw-bold mb-3"><i class="fa-solid fa-chart-pie me-1 text-warning"></i>Distribuição das Matrículas por Status</h6>
-          <div style="height:240px;position:relative;"><canvas id="chartStatus"></canvas></div>
-        </div>
-      </div>
-      <div class="col-lg-7">
-        <div class="card border-0 shadow-sm rounded-3 p-3 h-100">
-          <h6 class="fw-bold mb-3"><i class="fa-solid fa-chart-column me-1 text-warning"></i>Desempenho por Vendedor (Qtd. Matrículas)</h6>
-          <div style="height:240px;position:relative;"><canvas id="chartVendedores"></canvas></div>
-        </div>
-      </div>
+      <div class="col-lg-5"><div class="card border-0 shadow-sm rounded-3 p-3 h-100"><h6 class="fw-bold mb-3"><i class="fa-solid fa-chart-pie me-1 text-warning"></i>Distribuição das Matrículas por Status</h6><div style="height:240px;position:relative;"><canvas id="chartStatus"></canvas></div></div></div>
+      <div class="col-lg-7"><div class="card border-0 shadow-sm rounded-3 p-3 h-100"><h6 class="fw-bold mb-3"><i class="fa-solid fa-chart-column me-1 text-warning"></i>Desempenho por Vendedor (Qtd. Matrículas)</h6><div style="height:240px;position:relative;"><canvas id="chartVendedores"></canvas></div></div></div>
     </div>
 
-    <!-- Tabela Geral Limpa com Botões de Demonstrativo/Detalhes -->
     <div class="card border-0 shadow-sm rounded-3 mb-4">
       <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div class="fw-bold"><i class="fa-solid fa-table-list me-1 text-warning"></i>Todas as Matrículas (Comercial + Secretaria)</div>
         <div class="d-flex flex-wrap gap-2">
-          <input type="text" id="filtroBusca" class="form-control form-control-sm" style="width:230px;"
-                 placeholder="Buscar matrícula, aluno, vendedor..." oninput="renderTabelaGeral()">
+          <input type="text" id="filtroBusca" class="form-control form-control-sm" style="width:230px;" placeholder="Buscar matrícula, aluno, vendedor..." oninput="renderTabelaGeral()">
           <select id="filtroStatus" class="form-select form-select-sm" style="width:220px;" onchange="renderTabelaGeral()">
             <option value="">Todos os status</option>
             <option value="CADASTRADA_COMERCIAL">Cadastrada (Sem Código)</option>
@@ -157,442 +98,171 @@
       <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
           <thead class="table-light">
-            <tr>
-              <th>Matrícula / Vendedor</th>
-              <th>Aluno / Curso</th>
-              <th>Financeiro (Taxa &amp; Material)</th>
-              <th>Status &amp; Prazos</th>
-              <th class="text-end">Demonstrativo</th>
-            </tr>
+            <tr><th>Matrícula / Vendedor</th><th>Aluno / Curso</th><th>Financeiro (Taxa &amp; Material)</th><th>Status &amp; Prazos</th><th class="text-end">Demonstrativo</th></tr>
           </thead>
           <tbody id="tbodyGeral"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- Pós-Vendas e Aditivos com Botão de Detalhe -->
     <div class="row g-3">
-      <div class="col-md-6">
-        <div class="card border-0 shadow-sm rounded-3 p-3">
-          <h6 class="fw-bold"><i class="fa-solid fa-headset me-1 text-success"></i>Últimos Pós-Vendas Realizados</h6>
-          <div id="admListaPV" class="small" style="max-height:260px;overflow-y:auto;"></div>
-        </div>
-      </div>
-      <div class="col-md-6">
-        <div class="card border-0 shadow-sm rounded-3 p-3">
-          <h6 class="fw-bold"><i class="fa-solid fa-calculator me-1 text-warning"></i>Últimos Aditivos Calculados</h6>
-          <div id="admListaAd" class="small" style="max-height:260px;overflow-y:auto;"></div>
-        </div>
-      </div>
+      <div class="col-md-6"><div class="card border-0 shadow-sm rounded-3 p-3"><h6 class="fw-bold"><i class="fa-solid fa-headset me-1 text-success"></i>Últimos Pós-Vendas Realizados</h6><div id="admListaPV" class="small" style="max-height:260px;overflow-y:auto;"></div></div></div>
+      <div class="col-md-6"><div class="card border-0 shadow-sm rounded-3 p-3"><h6 class="fw-bold"><i class="fa-solid fa-calculator me-1 text-warning"></i>Últimos Aditivos Calculados</h6><div id="admListaAd" class="small" style="max-height:260px;overflow-y:auto;"></div></div></div>
     </div>
   </section>
 
-  <!-- ==================== ABA 2: SENHAS & ACESSOS ==================== -->
+  <!-- ABA 2 -->
   <section id="admUsuarios" class="adm-tab d-none">
     <div class="card border-0 shadow-sm rounded-3 p-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-          <h5 class="fw-bold mb-0">Gerenciar Senhas e Acessos</h5>
-          <small class="text-muted">Sem e-mail. Crie, edite, bloqueie ou libere o acesso de qualquer funcionário.</small>
-        </div>
-        <button class="btn btn-educ" onclick="abrirModalUsuario()">
-          <i class="fa-solid fa-plus me-1"></i>Novo Acesso
-        </button>
+        <div><h5 class="fw-bold mb-0">Gerenciar Senhas e Acessos</h5><small class="text-muted">Sem e-mail. Crie, edite, bloqueie ou libere o acesso de qualquer funcionário.</small></div>
+        <button class="btn btn-educ" onclick="abrirModalUsuario()"><i class="fa-solid fa-plus me-1"></i>Novo Acesso</button>
       </div>
-      <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-          <thead class="table-light">
-            <tr><th>Nome / Identificação</th><th>Setor</th><th>Status</th><th class="text-end">Ações</th></tr>
-          </thead>
-          <tbody id="tbodyUsuarios"></tbody>
-        </table>
-      </div>
+      <div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>Nome / Identificação</th><th>Setor</th><th>Status</th><th class="text-end">Ações</th></tr></thead><tbody id="tbodyUsuarios"></tbody></table></div>
     </div>
   </section>
 
-  <!-- ==================== ABA 3: VENDEDORES ==================== -->
+  <!-- ABA 3 -->
   <section id="admVendedores" class="adm-tab d-none">
     <div class="card border-0 shadow-sm rounded-3 p-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-          <h5 class="fw-bold mb-0">Equipe de Vendedores</h5>
-          <small class="text-muted">Os vendedores ativos aparecem automaticamente para a Gerência Comercial selecionar ao lançar uma matrícula.</small>
-        </div>
-        <button class="btn btn-educ" onclick="abrirModalVendedor()">
-          <i class="fa-solid fa-plus me-1"></i>Novo Vendedor
-        </button>
+        <div><h5 class="fw-bold mb-0">Equipe de Vendedores</h5><small class="text-muted">Vendedores ativos aparecem automaticamente para a Gerência Comercial.</small></div>
+        <button class="btn btn-educ" onclick="abrirModalVendedor()"><i class="fa-solid fa-plus me-1"></i>Novo Vendedor</button>
       </div>
-      <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-          <thead class="table-light">
-            <tr><th>Nome do Vendedor</th><th>Status</th><th class="text-end">Ações</th></tr>
-          </thead>
-          <tbody id="tbodyVendedores"></tbody>
-        </table>
-      </div>
+      <div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>Nome do Vendedor</th><th>Status</th><th class="text-end">Ações</th></tr></thead><tbody id="tbodyVendedores"></tbody></table></div>
     </div>
   </section>
 
-  <!-- ==================== ABA 4: CAMPANHAS ==================== -->
+  <!-- ABA 4 -->
   <section id="admCampanhas" class="adm-tab d-none">
     <div class="card border-0 shadow-sm rounded-3 p-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-          <h5 class="fw-bold mb-0">Campanhas (Quando não há venda de material)</h5>
-          <small class="text-muted">Ex: Suporte, Black Friday, Páscoa. Campanhas marcadas como "Suporte no Site" disparam alerta espontâneo na tela do Comercial.</small>
-        </div>
-        <button class="btn btn-educ" onclick="abrirModalCampanha()">
-          <i class="fa-solid fa-plus me-1"></i>Nova Campanha
-        </button>
+        <div><h5 class="fw-bold mb-0">Campanhas (Quando não há venda de material)</h5><small class="text-muted">Campanhas marcadas como "Suporte no Site" disparam alerta espontâneo na tela do Comercial.</small></div>
+        <button class="btn btn-educ" onclick="abrirModalCampanha()"><i class="fa-solid fa-plus me-1"></i>Nova Campanha</button>
       </div>
-      <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-          <thead class="table-light">
-            <tr><th>Nome da Campanha</th><th>Alerta Suporte Site</th><th>Status</th><th class="text-end">Ações</th></tr>
-          </thead>
-          <tbody id="tbodyCampanhas"></tbody>
-        </table>
-      </div>
+      <div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>Nome da Campanha</th><th>Alerta Suporte Site</th><th>Status</th><th class="text-end">Ações</th></tr></thead><tbody id="tbodyCampanhas"></tbody></table></div>
     </div>
   </section>
 
-  <!-- ==================== ABA 5: DISCIPLINAS ==================== -->
+  <!-- ABA 5 -->
   <section id="admDisciplinas" class="adm-tab d-none">
     <div class="card border-0 shadow-sm rounded-3 p-4">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <input type="text" id="buscaDisc" class="form-control form-control-sm" style="width:280px;"
-               placeholder="Buscar disciplina..." oninput="renderDisciplinas()">
-        <button class="btn btn-educ btn-sm" onclick="abrirModalDisciplina()">
-          <i class="fa-solid fa-plus me-1"></i>Nova Disciplina
-        </button>
+        <input type="text" id="buscaDisc" class="form-control form-control-sm" style="width:280px;" placeholder="Buscar disciplina..." oninput="renderDisciplinas()">
+        <button class="btn btn-educ btn-sm" onclick="abrirModalDisciplina()"><i class="fa-solid fa-plus me-1"></i>Nova Disciplina</button>
       </div>
-      <div class="table-responsive" style="max-height:520px;overflow-y:auto;">
-        <table class="table table-sm table-hover align-middle mb-0">
-          <thead class="table-light">
-            <tr><th>Nome da Disciplina</th><th>Carga Horária</th><th class="text-end">Ações</th></tr>
-          </thead>
-          <tbody id="tbodyDisciplinas"></tbody>
-        </table>
-      </div>
+      <div class="table-responsive" style="max-height:520px;overflow-y:auto;"><table class="table table-sm table-hover align-middle mb-0"><thead class="table-light"><tr><th>Nome da Disciplina</th><th>Carga Horária</th><th class="text-end">Ações</th></tr></thead><tbody id="tbodyDisciplinas"></tbody></table></div>
     </div>
   </section>
 
-  <!-- ==================== ABA 6: PACOTES ==================== -->
+  <!-- ABA 6 -->
   <section id="admPacotes" class="adm-tab d-none">
     <div class="card border-0 shadow-sm rounded-3 p-4">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <input type="text" id="buscaPac" class="form-control form-control-sm" style="width:280px;"
-               placeholder="Buscar pacote (CN ou Novo)..." oninput="renderPacotes()">
-        <button class="btn btn-educ btn-sm" onclick="abrirModalPacote()">
-          <i class="fa-solid fa-plus me-1"></i>Novo Pacote
-        </button>
+        <input type="text" id="buscaPac" class="form-control form-control-sm" style="width:280px;" placeholder="Buscar pacote (CN ou Novo)..." oninput="renderPacotes()">
+        <button class="btn btn-educ btn-sm" onclick="abrirModalPacote()"><i class="fa-solid fa-plus me-1"></i>Novo Pacote</button>
       </div>
-      <div class="table-responsive" style="max-height:520px;overflow-y:auto;">
-        <table class="table table-sm table-hover align-middle mb-0">
-          <thead class="table-light">
-            <tr><th>Nome do Pacote</th><th>Tipo</th><th>Duração</th><th>CH Total</th><th>Qtd. Disc.</th><th class="text-end">Ações</th></tr>
-          </thead>
-          <tbody id="tbodyPacotes"></tbody>
-        </table>
-      </div>
+      <div class="table-responsive" style="max-height:520px;overflow-y:auto;"><table class="table table-sm table-hover align-middle mb-0"><thead class="table-light"><tr><th>Nome do Pacote</th><th>Tipo</th><th>Duração</th><th>CH Total</th><th>Qtd. Disc.</th><th class="text-end">Ações</th></tr></thead><tbody id="tbodyPacotes"></tbody></table></div>
     </div>
   </section>
 </div>
 
 <!-- MODAIS ADMIN -->
-<div class="modal fade" id="modalUsuario" tabindex="-1">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header bg-dark text-white">
-        <h5 class="modal-title" id="usrTit">Acesso</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-      </div>
-      <form id="formUsuario" onsubmit="salvarUsuario(event); return false;">
-        <input type="hidden" id="usrId">
-        <div class="modal-body">
-          <div class="mb-2">
-            <label class="form-label small fw-semibold">Nome do Funcionário / Setor *</label>
-            <input type="text" id="usrNome" class="form-control" required>
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-semibold">Setor *</label>
-            <select id="usrPerfil" class="form-select">
-              <option value="SECRETARIA">Secretaria da Escola</option>
-              <option value="COMERCIAL">Gerência Comercial</option>
-              <option value="ADMIN">Administrativo / Pedagógico (Master)</option>
-            </select>
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-semibold">Senha de Acesso <span id="usrSenhaHint" class="text-muted"></span></label>
-            <input type="text" id="usrSenha" class="form-control" placeholder="Digite a senha individual">
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn btn-educ">Salvar</button>
-        </div>
-      </form>
+<div class="modal fade" id="modalUsuario" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header bg-dark text-white"><h5 class="modal-title" id="usrTit">Acesso</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <form id="formUsuario" onsubmit="salvarUsuario(event); return false;"><input type="hidden" id="usrId">
+    <div class="modal-body">
+      <div class="mb-2"><label class="form-label small fw-semibold">Nome do Funcionário / Setor *</label><input type="text" id="usrNome" class="form-control" required></div>
+      <div class="mb-2"><label class="form-label small fw-semibold">Setor *</label><select id="usrPerfil" class="form-select"><option value="SECRETARIA">Secretaria da Escola</option><option value="COMERCIAL">Gerência Comercial</option><option value="ADMIN">Administrativo / Pedagógico (Master)</option></select></div>
+      <div class="mb-2"><label class="form-label small fw-semibold">Senha de Acesso <span id="usrSenhaHint" class="text-muted"></span></label><input type="text" id="usrSenha" class="form-control" placeholder="Digite a senha individual"></div>
     </div>
-  </div>
-</div>
+    <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-educ">Salvar</button></div>
+  </form>
+</div></div></div>
 
-<div class="modal fade" id="modalVendedor" tabindex="-1">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header bg-dark text-white">
-        <h5 class="modal-title" id="vendTit">Vendedor</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-      </div>
-      <form id="formVendedor" onsubmit="salvarVendedor(event); return false;">
-        <input type="hidden" id="vendId">
-        <div class="modal-body">
-          <label class="form-label small fw-semibold">Nome Completo do Vendedor *</label>
-          <input type="text" id="vendNome" class="form-control" required>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn btn-educ">Salvar Vendedor</button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
+<div class="modal fade" id="modalVendedor" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header bg-dark text-white"><h5 class="modal-title" id="vendTit">Vendedor</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <form id="formVendedor" onsubmit="salvarVendedor(event); return false;"><input type="hidden" id="vendId">
+    <div class="modal-body"><label class="form-label small fw-semibold">Nome Completo do Vendedor *</label><input type="text" id="vendNome" class="form-control" required></div>
+    <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-educ">Salvar Vendedor</button></div>
+  </form>
+</div></div></div>
 
-<div class="modal fade" id="modalCampanha" tabindex="-1">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header bg-dark text-white">
-        <h5 class="modal-title" id="campTit">Campanha</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-      </div>
-      <form id="formCampanha" onsubmit="salvarCampanha(event); return false;">
-        <input type="hidden" id="campId">
-        <div class="modal-body">
-          <div class="mb-3">
-            <label class="form-label small fw-semibold">Nome da Campanha *</label>
-            <input type="text" id="campNome" class="form-control" placeholder="Ex: Suporte, Black Friday, Páscoa" required>
-          </div>
-          <div class="form-check">
-            <input class="form-check-input" type="checkbox" id="campSuporte">
-            <label class="form-check-label small fw-semibold" for="campSuporte">
-              Disparar alerta espontâneo ("Vendedor deve cadastrar material no suporte do site")
-            </label>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn btn-educ">Salvar Campanha</button>
-        </div>
-      </form>
+<div class="modal fade" id="modalCampanha" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header bg-dark text-white"><h5 class="modal-title" id="campTit">Campanha</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <form id="formCampanha" onsubmit="salvarCampanha(event); return false;"><input type="hidden" id="campId">
+    <div class="modal-body">
+      <div class="mb-3"><label class="form-label small fw-semibold">Nome da Campanha *</label><input type="text" id="campNome" class="form-control" placeholder="Ex: Suporte, Black Friday, Páscoa" required></div>
+      <div class="form-check"><input class="form-check-input" type="checkbox" id="campSuporte"><label class="form-check-label small fw-semibold" for="campSuporte">Disparar alerta espontâneo ("Vendedor deve cadastrar material no suporte do site")</label></div>
     </div>
-  </div>
-</div>
+    <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-educ">Salvar Campanha</button></div>
+  </form>
+</div></div></div>
 
-<div class="modal fade" id="modalDisciplina" tabindex="-1">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header bg-dark text-white">
-        <h5 class="modal-title" id="discTit">Disciplina</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-      </div>
-      <form id="formDisciplina" onsubmit="salvarDisciplina(event); return false;">
-        <input type="hidden" id="discId">
-        <div class="modal-body">
-          <div class="mb-2">
-            <label class="form-label small fw-semibold">Nome da Disciplina *</label>
-            <input type="text" id="discNome" class="form-control" required>
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-semibold">Carga Horária (h) *</label>
-            <input type="number" id="discCH" class="form-control" min="1" required>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn btn-educ">Salvar</button>
-        </div>
-      </form>
+<div class="modal fade" id="modalDisciplina" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header bg-dark text-white"><h5 class="modal-title" id="discTit">Disciplina</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <form id="formDisciplina" onsubmit="salvarDisciplina(event); return false;"><input type="hidden" id="discId">
+    <div class="modal-body">
+      <div class="mb-2"><label class="form-label small fw-semibold">Nome da Disciplina *</label><input type="text" id="discNome" class="form-control" required></div>
+      <div class="mb-2"><label class="form-label small fw-semibold">Carga Horária (h) *</label><input type="number" id="discCH" class="form-control" min="1" required></div>
     </div>
-  </div>
-</div>
+    <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-educ">Salvar</button></div>
+  </form>
+</div></div></div>
 
-<div class="modal fade" id="modalPacote" tabindex="-1">
-  <div class="modal-dialog modal-lg modal-dialog-scrollable">
-    <div class="modal-content">
-      <div class="modal-header bg-dark text-white">
-        <h5 class="modal-title" id="pacTit">Pacote</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+<div class="modal fade" id="modalPacote" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+  <div class="modal-header bg-dark text-white"><h5 class="modal-title" id="pacTit">Pacote</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <form id="formPacote" onsubmit="salvarPacote(event); return false;"><input type="hidden" id="pacId">
+    <div class="modal-body">
+      <div class="row g-2 mb-3">
+        <div class="col-md-6"><label class="form-label small fw-semibold">Nome do Pacote *</label><input type="text" id="pacNome" class="form-control" required></div>
+        <div class="col-md-2"><label class="form-label small fw-semibold">Tipo</label><select id="pacCat" class="form-select"><option value="NOVO">NOVO</option><option value="CN">CN</option></select></div>
+        <div class="col-md-2"><label class="form-label small fw-semibold">Duração (m) *</label><input type="number" id="pacDur" class="form-control" min="1" required></div>
+        <div class="col-md-2"><label class="form-label small fw-semibold">CH Total *</label><input type="number" id="pacCH" class="form-control" min="1" required></div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">Mensalidade Ref.</label><input type="text" id="pacMens" class="form-control" placeholder="189.90"></div>
       </div>
-      <form id="formPacote" onsubmit="salvarPacote(event); return false;">
-        <input type="hidden" id="pacId">
-        <div class="modal-body">
-          <div class="row g-2 mb-3">
-            <div class="col-md-6">
-              <label class="form-label small fw-semibold">Nome do Pacote *</label>
-              <input type="text" id="pacNome" class="form-control" required>
-            </div>
-            <div class="col-md-2">
-              <label class="form-label small fw-semibold">Tipo</label>
-              <select id="pacCat" class="form-select"><option value="NOVO">NOVO</option><option value="CN">CN</option></select>
-            </div>
-            <div class="col-md-2">
-              <label class="form-label small fw-semibold">Duração (m) *</label>
-              <input type="number" id="pacDur" class="form-control" min="1" required>
-            </div>
-            <div class="col-md-2">
-              <label class="form-label small fw-semibold">CH Total *</label>
-              <input type="number" id="pacCH" class="form-control" min="1" required>
-            </div>
-            <div class="col-md-4">
-              <label class="form-label small fw-semibold">Mensalidade Ref.</label>
-              <input type="text" id="pacMens" class="form-control" placeholder="189.90">
-            </div>
-          </div>
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="small fw-bold">Disciplinas do Pacote</span>
-            <button type="button" class="btn btn-sm btn-outline-dark" onclick="addLinhaPacote()">+ Disciplina</button>
-          </div>
-          <div id="pacDiscList" class="d-flex flex-column gap-2"></div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn btn-educ">Salvar Pacote</button>
-        </div>
-      </form>
+      <div class="d-flex justify-content-between align-items-center mb-2"><span class="small fw-bold">Disciplinas do Pacote</span><button type="button" class="btn btn-sm btn-outline-dark" onclick="addLinhaPacote()">+ Disciplina</button></div>
+      <div id="pacDiscList" class="d-flex flex-column gap-2"></div>
     </div>
-  </div>
-</div>
+    <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-educ">Salvar Pacote</button></div>
+  </form>
+</div></div></div>
 
-<!-- MODAL: DEMONSTRATIVO COMPLETO DA MATRÍCULA -->
-<div class="modal fade" id="modalDetalheMaster" tabindex="-1">
-  <div class="modal-dialog modal-lg modal-dialog-scrollable">
-    <div class="modal-content">
-      <div class="modal-header text-white" style="background:#ff6b00;">
-        <h5 class="modal-title"><i class="fa-solid fa-magnifying-glass-chart me-2"></i>Demonstrativo Completo — Matrícula #<span id="detMatNum"></span></h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body" id="detMatBody"></div>
-    </div>
-  </div>
-</div>
+<div class="modal fade" id="modalDetalheMaster" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+  <div class="modal-header text-white" style="background:#ff6b00;"><h5 class="modal-title"><i class="fa-solid fa-magnifying-glass-chart me-2"></i>Demonstrativo Completo — Matrícula #<span id="detMatNum"></span></h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body" id="detMatBody"></div>
+</div></div></div>
 
-<!-- LINHA DO TEMPO -->
-<div class="modal fade" id="modalTimeline" tabindex="-1">
-  <div class="modal-dialog modal-lg modal-dialog-scrollable">
-    <div class="modal-content">
-      <div class="modal-header bg-dark text-white">
-        <h5 class="modal-title"><i class="fa-solid fa-clock-rotate-left me-2"></i>Linha do Tempo — Matrícula #<span id="tlMat"></span></h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body" id="tlBody"></div>
-    </div>
-  </div>
-</div>
+<div class="modal fade" id="modalTimeline" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+  <div class="modal-header bg-dark text-white"><h5 class="modal-title"><i class="fa-solid fa-clock-rotate-left me-2"></i>Linha do Tempo — Matrícula #<span id="tlMat"></span></h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body" id="tlBody"></div>
+</div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="config.js"></script>
 <script>
-
-  // ==================== NOTIFICAÇÕES INTELIGENTES DO PAINEL ====================
   const EducNotify = {
-    toast(msg, icon = 'success') {
-      Swal.fire({
-        toast: true,
-        position: 'top-end',
-        icon: icon,
-        title: msg,
-        showConfirmButton: false,
-        timer: 3200,
-        timerProgressBar: true,
-        background: '#ffffff',
-        color: '#262626'
-      });
-    },
-    info(titulo, texto, icon = 'info') {
-      return Swal.fire({
-        icon: icon,
-        title: titulo,
-        html: texto,
-        confirmButtonText: 'Entendi',
-        confirmButtonColor: '#ff6b00'
-      });
-    },
-    erro(titulo, texto) {
-      return Swal.fire({
-        icon: 'error',
-        title: titulo || 'Atenção',
-        text: texto || '',
-        confirmButtonText: 'Fechar',
-        confirmButtonColor: '#dc3545'
-      });
-    },
+    toast(msg, icon = 'success') { Swal.fire({ toast: true, position: 'top-end', icon, title: msg, showConfirmButton: false, timer: 3200, timerProgressBar: true, background: '#ffffff', color: '#262626' }); },
+    info(titulo, texto, icon = 'info') { return Swal.fire({ icon, title: titulo, html: texto, confirmButtonText: 'Entendi', confirmButtonColor: '#ff6b00' }); },
+    erro(titulo, texto) { return Swal.fire({ icon: 'error', title: titulo || 'Atenção', text: texto || '', confirmButtonText: 'Fechar', confirmButtonColor: '#dc3545' }); },
     async confirmar(titulo, texto, btnOk = 'Confirmar', corOk = '#ff6b00') {
-      const r = await Swal.fire({
-        icon: 'question',
-        title: titulo,
-        html: texto,
-        showCancelButton: true,
-        confirmButtonText: btnOk,
-        cancelButtonText: 'Cancelar',
-        confirmButtonColor: corOk,
-        cancelButtonColor: '#6c757d',
-        reverseButtons: true
-      });
+      const r = await Swal.fire({ icon: 'question', title: titulo, html: texto, showCancelButton: true, confirmButtonText: btnOk, cancelButtonText: 'Cancelar', confirmButtonColor: corOk, cancelButtonColor: '#6c757d', reverseButtons: true });
       return r.isConfirmed;
     }
   };
 
-  // ==================== MÁSCARA MOEDA REAL (BRL) ====================
-  function aplicarMascaraBRL(input) {
-    let digits = String(input.value || '').replace(/\D/g, '');
-    if (!digits) { input.value = ''; return; }
-    // Limita a 9 dígitos (até R$ 9.999.999,99)
-    digits = digits.slice(0, 9);
-    const numero = parseInt(digits, 10) / 100;
-    input.value = numero.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-
-  function parseBRL(str) {
-    if (!str) return 0;
-    const limpo = String(str).replace(/[^\d,]/g, '').replace(',', '.');
-    return parseFloat(limpo) || 0;
-  }
-
   function formatarFormaPagamento(cod) {
-    const map = {
-      PIX: 'Pix',
-      CARTAO_CREDITO: 'Cartão de Crédito',
-      CARTAO_DEBITO: 'Cartão de Débito',
-      CARTAO: 'Cartão',
-      DINHEIRO: 'Dinheiro',
-      ISENTO: 'Isento'
-    };
+    const map = { PIX: 'Pix', CARTAO_CREDITO: 'Cartão de Crédito', CARTAO_DEBITO: 'Cartão de Débito', CARTAO: 'Cartão', DINHEIRO: 'Dinheiro', ISENTO: 'Isento' };
     return map[cod] || cod || '-';
   }
 
-  // ==================== CONEXÃO COM CONFIG.JS E APPS SCRIPT ====================
   function obterUrlServidor() {
-    if (typeof API_URL !== 'undefined' && API_URL && !API_URL.includes('https://script.google.com/macros/s/AKfycbzYAqdMlhBBJ_Mag4MCoHDokUnZgc2_znFqXlarKnw8p4MyL7rVpUcuGSVXLgsa4LhR/exec')) {
-      return API_URL.trim();
-    }
-    const salva = localStorage.getItem('educ_api_url_override');
-    return salva ? salva.trim() : '';
+    return (localStorage.getItem('educ_api_url') || '').trim();
   }
 
   const EducAPI = {
     getToken() { return sessionStorage.getItem('educ_token'); },
-    getUser() {
-      try { return JSON.parse(sessionStorage.getItem('educ_user') || 'null'); }
-      catch (e) { return null; }
-    },
-    setSession(token, user) {
-      sessionStorage.setItem('educ_token', token);
-      sessionStorage.setItem('educ_user', JSON.stringify(user));
-    },
-    logout() {
-      sessionStorage.clear();
-      window.location.href = 'index.html';
-    },
+    getUser() { try { return JSON.parse(sessionStorage.getItem('educ_user') || 'null'); } catch (e) { return null; } },
+    logout() { sessionStorage.clear(); window.location.href = 'index.html'; },
     routeByPerfil(perfil) {
       if (perfil === 'ADMIN') return 'admin.html';
       if (perfil === 'SECRETARIA') return 'secretaria.html';
@@ -602,18 +272,11 @@
     requireAuth(perfisPermitidos) {
       const token = this.getToken();
       const user = this.getUser();
-      if (!token || !user) { window.location.href = 'index.html'; return null; }
-      if (perfisPermitidos && !perfisPermitidos.includes(user.perfil)) {
-        window.location.href = this.routeByPerfil(user.perfil);
-        return null;
-      }
+      if (!token || !user || !obterUrlServidor()) { window.location.href = 'index.html'; return null; }
+      if (perfisPermitidos && !perfisPermitidos.includes(user.perfil)) { window.location.href = this.routeByPerfil(user.perfil); return null; }
+      const labels = { ADMIN: 'ADMINISTRATIVO / PEDAGÓGICO', SECRETARIA: 'SECRETARIA DA ESCOLA', COMERCIAL: 'GERÊNCIA COMERCIAL' };
       const navName = document.getElementById('navUserName');
       const navPerfil = document.getElementById('navUserPerfil');
-      const labels = {
-        ADMIN: 'ADMINISTRATIVO / PEDAGÓGICO',
-        SECRETARIA: 'SECRETARIA DA ESCOLA',
-        COMERCIAL: 'GERÊNCIA COMERCIAL'
-      };
       if (navName) navName.textContent = user.nome;
       if (navPerfil) navPerfil.textContent = labels[user.perfil] || user.perfil;
       return user;
@@ -626,10 +289,7 @@
     },
     async call(payload, loadingMsg) {
       const url = obterUrlServidor();
-      if (!url) {
-        EducNotify.erro('Servidor não configurado', 'Cole a URL do Apps Script no arquivo config.js.');
-        return null;
-      }
+      if (!url) { window.location.href = 'index.html'; return null; }
       this.toggleLoading(true, loadingMsg || 'Sincronizando com a Educ...');
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 18000);
@@ -643,19 +303,12 @@
         const texto = await resp.text();
         let data;
         try { data = JSON.parse(texto); }
-        catch (err) { throw new Error('Resposta inválida do Google Apps Script. Confirme se a implantação está pública ("Qualquer pessoa").'); }
-        if (data.authError) {
-          await EducNotify.erro('Sessão encerrada', data.msg);
-          this.logout();
-          return null;
-        }
+        catch (err) { throw new Error('Resposta inválida do Google Apps Script.'); }
+        if (data.authError) { await EducNotify.erro('Sessão encerrada', data.msg); this.logout(); return null; }
         return data;
       } catch (err) {
-        if (err.name === 'AbortError') {
-          EducNotify.erro('Tempo esgotado', 'O servidor Google demorou mais de 18s para responder. Tente novamente.');
-        } else {
-          EducNotify.erro('Falha de comunicação', err.message);
-        }
+        if (err.name === 'AbortError') EducNotify.erro('Tempo esgotado', 'O servidor Google demorou mais de 18s para responder.');
+        else EducNotify.erro('Falha de comunicação', err.message);
         return null;
       } finally {
         clearTimeout(timer);
@@ -664,29 +317,8 @@
     }
   };
 
-  function esc(str) {
-    return String(str == null ? '' : str).replace(/[&<>"']/g, m => (
-      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]
-    ));
-  }
-
-  function fmtDH(iso) {
-    if (!iso) return '-';
-    const d = new Date(iso);
-    return isNaN(d.getTime()) ? String(iso) : d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-  }
-
-  function fmtDataBR(isoDate) {
-    if (!isoDate) return '-';
-    const s = String(isoDate).split('T')[0];
-    const p = s.split('-');
-    return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : s;
-  }
-
-  function copiarTexto(texto, label = 'Copiado para a área de transferência!') {
-    navigator.clipboard.writeText(texto || '');
-    EducNotify.toast(label, 'success');
-  }
+  function esc(str) { return String(str == null ? '' : str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+  function fmtDH(iso) { if (!iso) return '-'; const d = new Date(iso); return isNaN(d.getTime()) ? String(iso) : d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); }
 
   function badgeStatus(st) {
     const map = {
@@ -729,44 +361,16 @@
     document.getElementById('tlMat').textContent = matId;
     document.getElementById('tlBody').innerHTML = (res.eventos || []).map(ev => `
       <div class="timeline-item">
-        <div class="d-flex justify-content-between">
-          <strong class="text-dark">${esc(String(ev.acao || '').replace(/_/g, ' '))}</strong>
-          <span class="small text-muted">${fmtDH(ev.data_hora)}</span>
-        </div>
-        <div class="small text-secondary mb-1">
-          <i class="fa-solid fa-user me-1"></i>${esc(ev.usuario_nome)}
-          <span class="badge bg-light text-dark border ms-1">${esc(ev.setor || '')}</span>
-        </div>
+        <div class="d-flex justify-content-between"><strong class="text-dark">${esc(String(ev.acao || '').replace(/_/g, ' '))}</strong><span class="small text-muted">${fmtDH(ev.data_hora)}</span></div>
+        <div class="small text-secondary mb-1"><i class="fa-solid fa-user me-1"></i>${esc(ev.usuario_nome)} <span class="badge bg-light text-dark border ms-1">${esc(ev.setor || '')}</span></div>
         <div class="small bg-light p-2 rounded border">${esc(ev.detalhes)}</div>
-      </div>
-    `).join('') || '<p class="text-muted">Nenhum evento registrado ainda.</p>';
+      </div>`).join('') || '<p class="text-muted">Nenhum evento registrado ainda.</p>';
     bootstrap.Modal.getOrCreateInstance(document.getElementById('modalTimeline')).show();
   }
 
-  function exibirProtocoloBonito(titulo, subtitulo, codigo) {
-    Swal.fire({
-      icon: 'success',
-      title: titulo,
-      html: `
-        <p class="small text-muted mb-3">${subtitulo}</p>
-        <div class="mb-3"><span class="code-box">${esc(codigo)}</span></div>
-      `,
-      showCancelButton: true,
-      confirmButtonText: '<i class="fa-regular fa-copy me-1"></i>Copiar Código',
-      cancelButtonText: 'Fechar',
-      confirmButtonColor: '#ff6b00',
-      cancelButtonColor: '#6c757d'
-    }).then(r => {
-      if (r.isConfirmed) copiarTexto(codigo, 'Código ' + codigo + ' copiado!');
-    });
-  }
-
-
   let ADM = { matriculas: [], metricas: {}, usuarios: [], vendedores: [], campanhas: [], disciplinas: [], pacotes: [], pos_vendas: [], aditivos: [], conferencias: [] };
-  let chartStatusInst = null;
-  let chartVendInst = null;
+  let chartStatusInst = null, chartVendInst = null;
   const USER = EducAPI.requireAuth(['ADMIN']);
-
   if (USER) carregarAdmin();
 
   function trocarAbaAdmin(tabId, btn) {
@@ -795,16 +399,9 @@
     document.getElementById('cntDisc').textContent = ADM.disciplinas.length;
     document.getElementById('cntPac').textContent = ADM.pacotes.length;
 
-    renderKPIs();
-    renderCentralAlertas();
-    renderGraficos();
-    renderTabelaGeral();
-    renderResumos();
-    renderUsuarios();
-    renderVendedores();
-    renderCampanhas();
-    renderDisciplinas();
-    renderPacotes();
+    renderKPIs(); renderCentralAlertas(); renderGraficos(); renderTabelaGeral();
+    renderResumos(); renderUsuarios(); renderVendedores(); renderCampanhas();
+    renderDisciplinas(); renderPacotes();
   }
 
   function renderKPIs() {
@@ -818,84 +415,37 @@
       { label: 'Pós-Vendas / Aditivos', val: `${ADM.pos_vendas.length} / ${ADM.aditivos.length}`, cls: 'gold' }
     ];
     document.getElementById('kpiRow').innerHTML = cards.map(c => `
-      <div class="col-6 col-md-2">
-        <div class="card card-kpi ${c.cls} p-3 bg-white h-100">
-          <div class="small text-muted fw-semibold">${c.label}</div>
-          <div class="fs-4 fw-bold mt-1">${c.val}</div>
-        </div>
-      </div>
-    `).join('');
+      <div class="col-6 col-md-2"><div class="card card-kpi ${c.cls} p-3 bg-white h-100"><div class="small text-muted fw-semibold">${c.label}</div><div class="fs-4 fw-bold mt-1">${c.val}</div></div></div>`).join('');
   }
 
   function renderCentralAlertas() {
-    const agora = Date.now();
-    const alertas = [];
-
+    const agora = Date.now(), alertas = [];
     ADM.matriculas.forEach(m => {
       const refData = new Date(m.data_entrega || m.data_cadastro || m.atualizado_em || agora).getTime();
-
       if (m.status_atual === 'DEVOLVIDA_COMERCIAL' && m.prazo_correcao_24h) {
-        const lim = new Date(m.prazo_correcao_24h).getTime();
-        const h = Math.round((lim - agora) / 3600000);
-        alertas.push({
-          mat: m.matricula_id, ts: lim, critico: h <= 4,
-          tipo: 'DEVOLUÇÃO COMERCIAL (24h)',
-          msg: h < 0 ? `Vencida há ${Math.abs(h)}h! Vendedor: ${m.vendedor_venda || '-'}` : `Restam ${h}h para o Comercial corrigir. Vendedor: ${m.vendedor_venda || '-'}`
-        });
+        const lim = new Date(m.prazo_correcao_24h).getTime(), h = Math.round((lim - agora) / 3600000);
+        alertas.push({ mat: m.matricula_id, ts: lim, critico: h <= 4, tipo: 'DEVOLUÇÃO COMERCIAL (24h)', msg: h < 0 ? `Vencida há ${Math.abs(h)}h! Vendedor: ${m.vendedor_venda || '-'}` : `Restam ${h}h para o Comercial corrigir. Vendedor: ${m.vendedor_venda || '-'}` });
       }
       if (m.status_atual === 'EM_CONFERENCIA' && m.prazo_conferencia_24h) {
-        const lim = new Date(m.prazo_conferencia_24h).getTime();
-        const h = Math.round((lim - agora) / 3600000);
-        if (h <= 12) {
-          alertas.push({
-            mat: m.matricula_id, ts: lim, critico: h <= 4,
-            tipo: 'CONFERÊNCIA SECRETARIA (24h)',
-            msg: h < 0 ? `Prazo de conferência vencido há ${Math.abs(h)}h!` : `Restam ${h}h para concluir conferência documental.`
-          });
-        }
+        const lim = new Date(m.prazo_conferencia_24h).getTime(), h = Math.round((lim - agora) / 3600000);
+        if (h <= 12) alertas.push({ mat: m.matricula_id, ts: lim, critico: h <= 4, tipo: 'CONFERÊNCIA SECRETARIA (24h)', msg: h < 0 ? `Prazo de conferência vencido há ${Math.abs(h)}h!` : `Restam ${h}h para concluir conferência documental.` });
       }
       if (m.sla_pos_venda_limite && (!m.pos_venda_status || m.pos_venda_status === 'NAO_INICIADO')) {
-        const lim = new Date(m.sla_pos_venda_limite).getTime();
-        const h = Math.round((lim - agora) / 3600000);
-        if (h <= 12) {
-          alertas.push({
-            mat: m.matricula_id, ts: lim, critico: h <= 4,
-            tipo: 'PÓS-VENDA (24h ÚTEIS)',
-            msg: h < 0 ? `Pós-venda em atraso há ${Math.abs(h)}h!` : `Pós-venda vence em ${h}h (${fmtDH(m.sla_pos_venda_limite)}).`
-          });
-        }
+        const lim = new Date(m.sla_pos_venda_limite).getTime(), h = Math.round((lim - agora) / 3600000);
+        if (h <= 12) alertas.push({ mat: m.matricula_id, ts: lim, critico: h <= 4, tipo: 'PÓS-VENDA (24h ÚTEIS)', msg: h < 0 ? `Pós-venda em atraso há ${Math.abs(h)}h!` : `Pós-venda vence em ${h}h (${fmtDH(m.sla_pos_venda_limite)}).` });
       }
       if (m.status_atual === 'CADASTRADA_COMERCIAL') {
-        alertas.push({
-          mat: m.matricula_id, ts: refData, critico: false,
-          tipo: 'AGUARDANDO GERAR CÓDIGO',
-          msg: `Cadastrada em ${fmtDH(m.data_cadastro || m.atualizado_em)} (Vendedor: ${m.vendedor_venda || '-'}). Comercial ainda não gerou código de entrega.`
-        });
+        alertas.push({ mat: m.matricula_id, ts: refData, critico: false, tipo: 'AGUARDANDO GERAR CÓDIGO', msg: `Cadastrada em ${fmtDH(m.data_cadastro || m.atualizado_em)} (Vendedor: ${m.vendedor_venda || '-'}). Comercial ainda não gerou código de entrega.` });
       }
     });
-
-    // Ordem de prioridade: mais antigos / vencidos primeiro!
     alertas.sort((a, b) => a.ts - b.ts);
-
     const box = document.getElementById('centralAlertasBox');
-    if (!alertas.length) {
-      box.innerHTML = '<div class="text-success small fw-semibold"><i class="fa-solid fa-circle-check me-1"></i>Nenhum alerta crítico ou prazo vencendo no momento.</div>';
-      return;
-    }
-
-    box.innerHTML = `<div class="d-flex flex-column gap-2" style="max-height:240px;overflow-y:auto;">` +
-      alertas.map(a => `
-        <div class="alerta-prio-item ${a.critico ? '' : 'aviso'} d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <div>
-            <span class="badge ${a.critico ? 'bg-danger' : 'bg-warning text-dark'} me-1">${a.tipo}</span>
-            <strong>Matrícula #${esc(a.mat)}</strong> — <span class="small">${esc(a.msg)}</span>
-          </div>
-          <div class="text-nowrap">
-            <button class="btn btn-sm btn-outline-dark me-1" onclick="abrirDemonstrativo('${esc(a.mat)}')">Ver Detalhes</button>
-            <button class="btn btn-sm btn-outline-secondary" onclick="abrirTimelineCompartilhada('${esc(a.mat)}')"><i class="fa-solid fa-clock-rotate-left"></i></button>
-          </div>
-        </div>
-      `).join('') + `</div>`;
+    if (!alertas.length) { box.innerHTML = '<div class="text-success small fw-semibold"><i class="fa-solid fa-circle-check me-1"></i>Nenhum alerta crítico ou prazo vencendo no momento.</div>'; return; }
+    box.innerHTML = `<div class="d-flex flex-column gap-2" style="max-height:240px;overflow-y:auto;">` + alertas.map(a => `
+      <div class="alerta-prio-item ${a.critico ? '' : 'aviso'} d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div><span class="badge ${a.critico ? 'bg-danger' : 'bg-warning text-dark'} me-1">${a.tipo}</span><strong>Matrícula #${esc(a.mat)}</strong> — <span class="small">${esc(a.msg)}</span></div>
+        <div class="text-nowrap"><button class="btn btn-sm btn-outline-dark me-1" onclick="abrirDemonstrativo('${esc(a.mat)}')">Ver Detalhes</button><button class="btn btn-sm btn-outline-secondary" onclick="abrirTimelineCompartilhada('${esc(a.mat)}')"><i class="fa-solid fa-clock-rotate-left"></i></button></div>
+      </div>`).join('') + `</div>`;
   }
 
   function renderGraficos() {
@@ -904,32 +454,17 @@
     if (chartStatusInst) chartStatusInst.destroy();
     chartStatusInst = new Chart(ctx1, {
       type: 'doughnut',
-      data: {
-        labels: ['Cadastradas', 'Aguard. Secretaria', 'Em Conferência', 'Devolvidas', 'Aprovadas'],
-        datasets: [{
-          data: [m.cadastradas || 0, m.aguardando_recebimento || 0, m.em_conferencia || 0, m.devolvidas || 0, m.aprovadas || 0],
-          backgroundColor: ['#0dcaf0', '#6c757d', '#ff9800', '#dc3545', '#198754']
-        }]
-      },
+      data: { labels: ['Cadastradas', 'Aguard. Secretaria', 'Em Conferência', 'Devolvidas', 'Aprovadas'], datasets: [{ data: [m.cadastradas || 0, m.aguardando_recebimento || 0, m.em_conferencia || 0, m.devolvidas || 0, m.aprovadas || 0], backgroundColor: ['#0dcaf0', '#6c757d', '#ff9800', '#dc3545', '#198754'] }] },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
     });
-
     const contagemVend = {};
-    ADM.matriculas.forEach(x => {
-      const v = x.vendedor_venda || x.vendedor_nome || 'Não informado';
-      contagemVend[v] = (contagemVend[v] || 0) + 1;
-    });
-    const labelsV = Object.keys(contagemVend);
-    const valoresV = labelsV.map(k => contagemVend[k]);
-
+    ADM.matriculas.forEach(x => { const v = x.vendedor_venda || x.vendedor_nome || 'Não informado'; contagemVend[v] = (contagemVend[v] || 0) + 1; });
+    const labelsV = Object.keys(contagemVend), valoresV = labelsV.map(k => contagemVend[k]);
     const ctx2 = document.getElementById('chartVendedores').getContext('2d');
     if (chartVendInst) chartVendInst.destroy();
     chartVendInst = new Chart(ctx2, {
       type: 'bar',
-      data: {
-        labels: labelsV.length ? labelsV : ['Sem dados'],
-        datasets: [{ label: 'Matrículas', data: valoresV.length ? valoresV : [0], backgroundColor: '#ff6b00', borderRadius: 6 }]
-      },
+      data: { labels: labelsV.length ? labelsV : ['Sem dados'], datasets: [{ label: 'Matrículas', data: valoresV.length ? valoresV : [0], backgroundColor: '#ff6b00', borderRadius: 6 }] },
       options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }, plugins: { legend: { display: false } } }
     });
   }
@@ -941,13 +476,8 @@
       const txt = `${m.matricula_id} ${m.aluno_nome} ${m.curso_nome} ${m.vendedor_venda}`.toLowerCase();
       return (!q || txt.includes(q)) && (!st || m.status_atual === st);
     });
-
     const tb = document.getElementById('tbodyGeral');
-    if (!lista.length) {
-      tb.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">Nenhum registro encontrado.</td></tr>';
-      return;
-    }
-
+    if (!lista.length) { tb.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">Nenhum registro encontrado.</td></tr>'; return; }
     tb.innerHTML = lista.map(m => {
       const taxa = m.taxa_houve === 'SIM' ? `Taxa: ${formatarFormaPagamento(m.taxa_forma)} (R$ ${esc(m.taxa_valor)})` : 'Sem taxa';
       const mat = m.material_houve === 'SIM' ? `Mat: ${formatarFormaPagamento(m.material_forma)} (R$ ${esc(m.material_valor)})` : `Campanha: ${esc(m.material_campanha || m.material_tipo || '-')}`;
@@ -959,10 +489,9 @@
           <td>${badgeStatus(m.status_atual)}${renderPrazosHtml(m)}</td>
           <td class="text-end text-nowrap">
             <button class="btn btn-sm btn-educ me-1" onclick="abrirDemonstrativo('${esc(m.matricula_id)}')"><i class="fa-solid fa-eye me-1"></i>Detalhes</button>
-            <button class="btn btn-sm btn-outline-dark" onclick="abrirTimelineCompartilhada('${esc(m.matricula_id)}')" title="Linha do Tempo"><i class="fa-solid fa-clock-rotate-left"></i></button>
+            <button class="btn btn-sm btn-outline-dark" onclick="abrirTimelineCompartilhada('${esc(m.matricula_id)}')"><i class="fa-solid fa-clock-rotate-left"></i></button>
           </td>
-        </tr>
-      `;
+        </tr>`;
     }).join('');
   }
 
@@ -972,86 +501,47 @@
     const pvs = ADM.pos_vendas.filter(p => String(p.matricula_id) === String(matId));
     const ads = ADM.aditivos.filter(a => String(a.matricula_id) === String(matId));
     const confs = ADM.conferencias.filter(c => String(c.matricula_id) === String(matId));
-
     document.getElementById('detMatNum').textContent = matId;
     document.getElementById('detMatBody').innerHTML = `
       <div class="row g-3 small">
-        <div class="col-md-6">
-          <div class="p-3 bg-light rounded border h-100">
-            <h6 class="fw-bold text-warning">1. Dados do Comercial</h6>
-            <div><strong>Vendedor:</strong> ${esc(m.vendedor_venda || '-')}</div>
-            <div><strong>Gerência que lançou:</strong> ${esc(m.vendedor_nome || '-')}</div>
-            <div><strong>Taxa:</strong> ${m.taxa_houve === 'SIM' ? formatarFormaPagamento(m.taxa_forma) + ' — R$ ' + esc(m.taxa_valor) + ' (' + esc(m.taxa_comprovante) + ')' : 'Não houve'}</div>
-            <div><strong>Material:</strong> ${m.material_houve === 'SIM' ? formatarFormaPagamento(m.material_forma) + ' — R$ ' + esc(m.material_valor) + ' (' + esc(m.material_comprovante) + ')' : 'Campanha: ' + esc(m.material_campanha || '-')}</div>
-            <div><strong>Protocolo Ativo:</strong> ${m.protocolo_ativo ? '<span class="badge bg-warning text-dark">' + esc(m.protocolo_ativo.codigo) + '</span>' : 'Nenhum aberto'}</div>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="p-3 bg-light rounded border h-100">
-            <h6 class="fw-bold text-primary">2. Dados da Secretaria / Contrato</h6>
-            <div><strong>Status:</strong> ${badgeStatus(m.status_atual)}</div>
-            <div><strong>Aluno:</strong> ${esc(m.aluno_nome || 'Não conferido ainda')}</div>
-            <div><strong>Responsável:</strong> ${esc(m.responsavel_nome || '-')}</div>
-            <div><strong>Curso:</strong> ${esc(m.curso_nome || '-')}</div>
-            <div><strong>Mensalidades / Prazo:</strong> ${esc(m.qtd_mensalidades || '-')}x / ${esc(m.prazo_curso_meses || '-')} meses</div>
-            <div><strong>Conferências realizadas:</strong> ${confs.length} | <strong>Devoluções:</strong> ${m.devolucoes_count || 0}</div>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="p-3 bg-light rounded border">
-            <h6 class="fw-bold text-success">3. Pós-Venda (${pvs.length})</h6>
-            ${pvs.length ? pvs.map(p => `<div class="mb-1"><strong>${esc(p.status_pv)}</strong> por ${esc(p.responsavel_atendimento)} em ${fmtDH(p.data_hora_pv)}</div>`).join('') : '<span class="text-muted">Pós-venda ainda não registrado.</span>'}
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="p-3 bg-light rounded border">
-            <h6 class="fw-bold text-dark">4. Aditivos (${ads.length})</h6>
-            ${ads.length ? ads.map(a => `<div class="mb-1">${esc(a.disciplina_nome)} (${a.carga_horaria}h → <strong>${a.prazo_meses}x</strong>)</div>`).join('') : '<span class="text-muted">Nenhum aditivo registrado.</span>'}
-          </div>
-        </div>
-      </div>
-    `;
+        <div class="col-md-6"><div class="p-3 bg-light rounded border h-100">
+          <h6 class="fw-bold text-warning">1. Dados do Comercial</h6>
+          <div><strong>Vendedor:</strong> ${esc(m.vendedor_venda || '-')}</div>
+          <div><strong>Gerência que lançou:</strong> ${esc(m.vendedor_nome || '-')}</div>
+          <div><strong>Taxa:</strong> ${m.taxa_houve === 'SIM' ? formatarFormaPagamento(m.taxa_forma) + ' — R$ ' + esc(m.taxa_valor) + ' (' + esc(m.taxa_comprovante) + ')' : 'Não houve'}</div>
+          <div><strong>Material:</strong> ${m.material_houve === 'SIM' ? formatarFormaPagamento(m.material_forma) + ' — R$ ' + esc(m.material_valor) + ' (' + esc(m.material_comprovante) + ')' : 'Campanha: ' + esc(m.material_campanha || '-')}</div>
+          <div><strong>Protocolo Ativo:</strong> ${m.protocolo_ativo ? '<span class="badge bg-warning text-dark">' + esc(m.protocolo_ativo.codigo) + '</span>' : 'Nenhum aberto'}</div>
+        </div></div>
+        <div class="col-md-6"><div class="p-3 bg-light rounded border h-100">
+          <h6 class="fw-bold text-primary">2. Dados da Secretaria / Contrato</h6>
+          <div><strong>Status:</strong> ${badgeStatus(m.status_atual)}</div>
+          <div><strong>Aluno:</strong> ${esc(m.aluno_nome || 'Não conferido ainda')}</div>
+          <div><strong>Responsável:</strong> ${esc(m.responsavel_nome || '-')}</div>
+          <div><strong>Curso:</strong> ${esc(m.curso_nome || '-')}</div>
+          <div><strong>Mensalidades / Prazo:</strong> ${esc(m.qtd_mensalidades || '-')}x / ${esc(m.prazo_curso_meses || '-')} meses</div>
+          <div><strong>Conferências:</strong> ${confs.length} | <strong>Devoluções:</strong> ${m.devolucoes_count || 0}</div>
+        </div></div>
+        <div class="col-md-6"><div class="p-3 bg-light rounded border"><h6 class="fw-bold text-success">3. Pós-Venda (${pvs.length})</h6>${pvs.length ? pvs.map(p => `<div class="mb-1"><strong>${esc(p.status_pv)}</strong> por ${esc(p.responsavel_atendimento)} em ${fmtDH(p.data_hora_pv)}</div>`).join('') : '<span class="text-muted">Pós-venda ainda não registrado.</span>'}</div></div>
+        <div class="col-md-6"><div class="p-3 bg-light rounded border"><h6 class="fw-bold text-dark">4. Aditivos (${ads.length})</h6>${ads.length ? ads.map(a => `<div class="mb-1">${esc(a.disciplina_nome)} (${a.carga_horaria}h → <strong>${a.prazo_meses}x</strong>)</div>`).join('') : '<span class="text-muted">Nenhum aditivo registrado.</span>'}</div></div>
+      </div>`;
     bootstrap.Modal.getOrCreateInstance(document.getElementById('modalDetalheMaster')).show();
   }
 
   function renderResumos() {
     document.getElementById('admListaPV').innerHTML = ADM.pos_vendas.slice(0, 12).map((p, i) => `
       <div class="border-bottom py-2 d-flex justify-content-between align-items-center">
-        <div>
-          <strong>#${esc(p.matricula_id)} — ${esc(p.aluno_nome)}</strong>
-          <div class="text-muted" style="font-size:.75rem;">Por: ${esc(p.responsavel_atendimento)} | ${fmtDH(p.data_hora_pv)}</div>
-        </div>
-        <div>
-          <span class="badge bg-success me-1">${esc(p.status_pv)}</span>
-          <button class="btn btn-sm btn-outline-dark py-0" onclick="verOcorrenciaPV(${i})">Ver</button>
-        </div>
-      </div>
-    `).join('') || '<div class="text-muted">Nenhum pós-venda ainda.</div>';
-
+        <div><strong>#${esc(p.matricula_id)} — ${esc(p.aluno_nome)}</strong><div class="text-muted" style="font-size:.75rem;">Por: ${esc(p.responsavel_atendimento)} | ${fmtDH(p.data_hora_pv)}</div></div>
+        <div><span class="badge bg-success me-1">${esc(p.status_pv)}</span><button class="btn btn-sm btn-outline-dark py-0" onclick="verOcorrenciaPV(${i})">Ver</button></div>
+      </div>`).join('') || '<div class="text-muted">Nenhum pós-venda ainda.</div>';
     document.getElementById('admListaAd').innerHTML = ADM.aditivos.slice(0, 12).map((a, i) => `
       <div class="border-bottom py-2 d-flex justify-content-between align-items-center">
-        <div>
-          <strong>#${esc(a.matricula_id)} — ${esc(a.disciplina_nome)} (${a.carga_horaria}h)</strong>
-          <div class="text-muted" style="font-size:.75rem;">${esc(a.aluno_nome)} | Por: ${esc(a.criado_por)}</div>
-        </div>
-        <div>
-          <span class="badge bg-warning text-dark me-1">${a.prazo_meses}x</span>
-          <button class="btn btn-sm btn-outline-dark py-0" onclick="verOcorrenciaAd(${i})">Ver</button>
-        </div>
-      </div>
-    `).join('') || '<div class="text-muted">Nenhum aditivo ainda.</div>';
+        <div><strong>#${esc(a.matricula_id)} — ${esc(a.disciplina_nome)} (${a.carga_horaria}h)</strong><div class="text-muted" style="font-size:.75rem;">${esc(a.aluno_nome)} | Por: ${esc(a.criado_por)}</div></div>
+        <div><span class="badge bg-warning text-dark me-1">${a.prazo_meses}x</span><button class="btn btn-sm btn-outline-dark py-0" onclick="verOcorrenciaAd(${i})">Ver</button></div>
+      </div>`).join('') || '<div class="text-muted">Nenhum aditivo ainda.</div>';
   }
+  function verOcorrenciaPV(i) { const p = ADM.pos_vendas[i]; if (p) EducNotify.info('Pós-Venda #' + esc(p.matricula_id), `<pre class="occ-box text-start">${esc(p.ocorrencia_texto)}</pre>`); }
+  function verOcorrenciaAd(i) { const a = ADM.aditivos[i]; if (a) EducNotify.info('Aditivo #' + esc(a.matricula_id), `<pre class="occ-box text-start">${esc(a.ocorrencia_texto)}</pre>`); }
 
-  function verOcorrenciaPV(i) {
-    const p = ADM.pos_vendas[i];
-    if (p) EducNotify.info('Pós-Venda #' + esc(p.matricula_id), `<pre class="occ-box text-start">${esc(p.ocorrencia_texto)}</pre>`);
-  }
-  function verOcorrenciaAd(i) {
-    const a = ADM.aditivos[i];
-    if (a) EducNotify.info('Aditivo #' + esc(a.matricula_id), `<pre class="occ-box text-start">${esc(a.ocorrencia_texto)}</pre>`);
-  }
-
-  // ==================== CRUD USUÁRIOS ====================
   function renderUsuarios() {
     const labels = { ADMIN: 'Administrativo / Pedagógico', SECRETARIA: 'Secretaria da Escola', COMERCIAL: 'Gerência Comercial' };
     document.getElementById('tbodyUsuarios').innerHTML = ADM.usuarios.map(u => `
@@ -1064,60 +554,34 @@
           <button class="btn btn-sm ${u.ativo ? 'btn-outline-warning' : 'btn-outline-success'} me-1" onclick="toggleUsuario('${esc(u.id)}')">${u.ativo ? 'Bloquear' : 'Liberar'}</button>
           <button class="btn btn-sm btn-outline-danger" onclick="excluirUsuario('${esc(u.id)}')"><i class="fa-solid fa-trash"></i></button>
         </td>
-      </tr>
-    `).join('');
+      </tr>`).join('');
   }
-
   function abrirModalUsuario(id = '') {
-    document.getElementById('formUsuario').reset();
-    document.getElementById('usrId').value = id;
+    document.getElementById('formUsuario').reset(); document.getElementById('usrId').value = id;
     if (id) {
       const u = ADM.usuarios.find(x => String(x.id) === String(id));
-      document.getElementById('usrTit').textContent = 'Editar Acesso';
-      document.getElementById('usrNome').value = u.nome;
-      document.getElementById('usrPerfil').value = u.perfil;
-      document.getElementById('usrSenha').required = false;
+      document.getElementById('usrTit').textContent = 'Editar Acesso'; document.getElementById('usrNome').value = u.nome;
+      document.getElementById('usrPerfil').value = u.perfil; document.getElementById('usrSenha').required = false;
       document.getElementById('usrSenhaHint').textContent = '(vazio mantém a atual)';
     } else {
-      document.getElementById('usrTit').textContent = 'Novo Acesso';
-      document.getElementById('usrSenha').required = true;
+      document.getElementById('usrTit').textContent = 'Novo Acesso'; document.getElementById('usrSenha').required = true;
       document.getElementById('usrSenhaHint').textContent = '(obrigatória)';
     }
     bootstrap.Modal.getOrCreateInstance(document.getElementById('modalUsuario')).show();
   }
-
   async function salvarUsuario(e) {
     if (e) e.preventDefault();
-    const res = await EducAPI.call({
-      action: 'admin_salvar_usuario',
-      id: document.getElementById('usrId').value || undefined,
-      nome: document.getElementById('usrNome').value,
-      perfil: document.getElementById('usrPerfil').value,
-      senha: document.getElementById('usrSenha').value
-    });
+    const res = await EducAPI.call({ action: 'admin_salvar_usuario', id: document.getElementById('usrId').value || undefined, nome: document.getElementById('usrNome').value, perfil: document.getElementById('usrPerfil').value, senha: document.getElementById('usrSenha').value });
     if (!res) return;
-    if (res.ok) {
-      bootstrap.Modal.getInstance(document.getElementById('modalUsuario')).hide();
-      EducNotify.toast(res.msg, 'success');
-      carregarAdmin();
-    } else EducNotify.erro('Erro', res.msg);
+    if (res.ok) { bootstrap.Modal.getInstance(document.getElementById('modalUsuario')).hide(); EducNotify.toast(res.msg); carregarAdmin(); } else EducNotify.erro('Erro', res.msg);
   }
-
-  async function toggleUsuario(id) {
-    const res = await EducAPI.call({ action: 'admin_toggle_usuario', id });
-    if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
-    else if (res) EducNotify.erro('Erro', res.msg);
-  }
-
+  async function toggleUsuario(id) { const res = await EducAPI.call({ action: 'admin_toggle_usuario', id }); if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); } else if (res) EducNotify.erro('Erro', res.msg); }
   async function excluirUsuario(id) {
-    const ok = await EducNotify.confirmar('Excluir acesso?', 'O usuário perderá o acesso imediatamente.', 'Sim, excluir', '#dc3545');
-    if (!ok) return;
+    if (!(await EducNotify.confirmar('Excluir acesso?', 'O usuário perderá o acesso imediatamente.', 'Sim, excluir', '#dc3545'))) return;
     const res = await EducAPI.call({ action: 'admin_excluir_usuario', id });
-    if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
-    else if (res) EducNotify.erro('Erro', res.msg);
+    if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); } else if (res) EducNotify.erro('Erro', res.msg);
   }
 
-  // ==================== CRUD VENDEDORES ====================
   function renderVendedores() {
     document.getElementById('tbodyVendedores').innerHTML = ADM.vendedores.map(v => `
       <tr>
@@ -1128,41 +592,25 @@
           <button class="btn btn-sm ${v.ativo ? 'btn-outline-warning' : 'btn-outline-success'} me-1" onclick="toggleVendedor('${esc(v.id)}')">${v.ativo ? 'Inativar' : 'Ativar'}</button>
           <button class="btn btn-sm btn-outline-danger" onclick="excluirVendedor('${esc(v.id)}')"><i class="fa-solid fa-trash"></i></button>
         </td>
-      </tr>
-    `).join('') || '<tr><td colspan="3" class="text-center text-muted py-3">Nenhum vendedor cadastrado.</td></tr>';
+      </tr>`).join('') || '<tr><td colspan="3" class="text-center text-muted py-3">Nenhum vendedor cadastrado.</td></tr>';
   }
-
   function abrirModalVendedor(id = '') {
-    document.getElementById('formVendedor').reset();
-    document.getElementById('vendId').value = id;
-    if (id) {
-      const v = ADM.vendedores.find(x => String(x.id) === String(id));
-      document.getElementById('vendTit').textContent = 'Editar Vendedor';
-      document.getElementById('vendNome').value = v.nome;
-    } else document.getElementById('vendTit').textContent = 'Novo Vendedor';
+    document.getElementById('formVendedor').reset(); document.getElementById('vendId').value = id;
+    if (id) { const v = ADM.vendedores.find(x => String(x.id) === String(id)); document.getElementById('vendTit').textContent = 'Editar Vendedor'; document.getElementById('vendNome').value = v.nome; }
+    else document.getElementById('vendTit').textContent = 'Novo Vendedor';
     bootstrap.Modal.getOrCreateInstance(document.getElementById('modalVendedor')).show();
   }
-
   async function salvarVendedor(e) {
     if (e) e.preventDefault();
     const res = await EducAPI.call({ action: 'admin_salvar_vendedor', id: document.getElementById('vendId').value || undefined, nome: document.getElementById('vendNome').value });
-    if (res && res.ok) { bootstrap.Modal.getInstance(document.getElementById('modalVendedor')).hide(); EducNotify.toast(res.msg); carregarAdmin(); }
-    else if (res) EducNotify.erro('Erro', res.msg);
+    if (res && res.ok) { bootstrap.Modal.getInstance(document.getElementById('modalVendedor')).hide(); EducNotify.toast(res.msg); carregarAdmin(); } else if (res) EducNotify.erro('Erro', res.msg);
   }
-
-  async function toggleVendedor(id) {
-    const res = await EducAPI.call({ action: 'admin_toggle_vendedor', id });
-    if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
-  }
-
+  async function toggleVendedor(id) { const res = await EducAPI.call({ action: 'admin_toggle_vendedor', id }); if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); } }
   async function excluirVendedor(id) {
-    const ok = await EducNotify.confirmar('Excluir vendedor?', 'Ele deixará de aparecer nas opções da Gerência Comercial.', 'Excluir', '#dc3545');
-    if (!ok) return;
-    const res = await EducAPI.call({ action: 'admin_excluir_vendedor', id });
-    if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
+    if (!(await EducNotify.confirmar('Excluir vendedor?', 'Ele deixará de aparecer nas opções da Gerência Comercial.', 'Excluir', '#dc3545'))) return;
+    const res = await EducAPI.call({ action: 'admin_excluir_vendedor', id }); if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
   }
 
-  // ==================== CRUD CAMPANHAS ====================
   function renderCampanhas() {
     document.getElementById('tbodyCampanhas').innerHTML = ADM.campanhas.map(c => `
       <tr>
@@ -1174,131 +622,70 @@
           <button class="btn btn-sm ${c.ativo ? 'btn-outline-warning' : 'btn-outline-success'} me-1" onclick="toggleCampanha('${esc(c.id)}')">${c.ativo ? 'Inativar' : 'Ativar'}</button>
           <button class="btn btn-sm btn-outline-danger" onclick="excluirCampanha('${esc(c.id)}')"><i class="fa-solid fa-trash"></i></button>
         </td>
-      </tr>
-    `).join('') || '<tr><td colspan="4" class="text-center text-muted py-3">Nenhuma campanha cadastrada.</td></tr>';
+      </tr>`).join('') || '<tr><td colspan="4" class="text-center text-muted py-3">Nenhuma campanha cadastrada.</td></tr>';
   }
-
   function abrirModalCampanha(id = '') {
-    document.getElementById('formCampanha').reset();
-    document.getElementById('campId').value = id;
-    if (id) {
-      const c = ADM.campanhas.find(x => String(x.id) === String(id));
-      document.getElementById('campTit').textContent = 'Editar Campanha';
-      document.getElementById('campNome').value = c.nome;
-      document.getElementById('campSuporte').checked = Boolean(c.exige_suporte_site);
-    } else document.getElementById('campTit').textContent = 'Nova Campanha';
+    document.getElementById('formCampanha').reset(); document.getElementById('campId').value = id;
+    if (id) { const c = ADM.campanhas.find(x => String(x.id) === String(id)); document.getElementById('campTit').textContent = 'Editar Campanha'; document.getElementById('campNome').value = c.nome; document.getElementById('campSuporte').checked = Boolean(c.exige_suporte_site); }
+    else document.getElementById('campTit').textContent = 'Nova Campanha';
     bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCampanha')).show();
   }
-
   async function salvarCampanha(e) {
     if (e) e.preventDefault();
-    const res = await EducAPI.call({
-      action: 'admin_salvar_campanha',
-      id: document.getElementById('campId').value || undefined,
-      nome: document.getElementById('campNome').value,
-      exige_suporte_site: document.getElementById('campSuporte').checked
-    });
-    if (res && res.ok) { bootstrap.Modal.getInstance(document.getElementById('modalCampanha')).hide(); EducNotify.toast(res.msg); carregarAdmin(); }
-    else if (res) EducNotify.erro('Erro', res.msg);
+    const res = await EducAPI.call({ action: 'admin_salvar_campanha', id: document.getElementById('campId').value || undefined, nome: document.getElementById('campNome').value, exige_suporte_site: document.getElementById('campSuporte').checked });
+    if (res && res.ok) { bootstrap.Modal.getInstance(document.getElementById('modalCampanha')).hide(); EducNotify.toast(res.msg); carregarAdmin(); } else if (res) EducNotify.erro('Erro', res.msg);
   }
-
-  async function toggleCampanha(id) {
-    const res = await EducAPI.call({ action: 'admin_toggle_campanha', id });
-    if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
-  }
-
+  async function toggleCampanha(id) { const res = await EducAPI.call({ action: 'admin_toggle_campanha', id }); if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); } }
   async function excluirCampanha(id) {
-    const ok = await EducNotify.confirmar('Excluir campanha?', 'Esta campanha será removida das opções do Comercial.', 'Excluir', '#dc3545');
-    if (!ok) return;
-    const res = await EducAPI.call({ action: 'admin_excluir_campanha', id });
-    if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
+    if (!(await EducNotify.confirmar('Excluir campanha?', 'Esta campanha será removida das opções do Comercial.', 'Excluir', '#dc3545'))) return;
+    const res = await EducAPI.call({ action: 'admin_excluir_campanha', id }); if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
   }
 
-  // ==================== CRUD DISCIPLINAS & PACOTES ====================
   function renderDisciplinas() {
     const q = document.getElementById('buscaDisc').value.trim().toLowerCase();
-    const lista = ADM.disciplinas.filter(d => !q || String(d.nome).toLowerCase().includes(q));
-    document.getElementById('tbodyDisciplinas').innerHTML = lista.map(d => `
+    document.getElementById('tbodyDisciplinas').innerHTML = ADM.disciplinas.filter(d => !q || String(d.nome).toLowerCase().includes(q)).map(d => `
       <tr>
-        <td class="fw-semibold">${esc(d.nome)}</td>
-        <td>${d.carga_horaria}h</td>
-        <td class="text-end text-nowrap">
-          <button class="btn btn-sm btn-outline-primary me-1" onclick="abrirModalDisciplina('${esc(d.id)}')">Editar</button>
-          <button class="btn btn-sm btn-outline-danger" onclick="excluirDisciplina('${esc(d.id)}')"><i class="fa-solid fa-trash"></i></button>
-        </td>
-      </tr>
-    `).join('');
+        <td class="fw-semibold">${esc(d.nome)}</td><td>${d.carga_horaria}h</td>
+        <td class="text-end text-nowrap"><button class="btn btn-sm btn-outline-primary me-1" onclick="abrirModalDisciplina('${esc(d.id)}')">Editar</button><button class="btn btn-sm btn-outline-danger" onclick="excluirDisciplina('${esc(d.id)}')"><i class="fa-solid fa-trash"></i></button></td>
+      </tr>`).join('');
   }
-
   function abrirModalDisciplina(id = '') {
-    document.getElementById('formDisciplina').reset();
-    document.getElementById('discId').value = id;
-    if (id) {
-      const d = ADM.disciplinas.find(x => String(x.id) === String(id));
-      document.getElementById('discTit').textContent = 'Editar Disciplina';
-      document.getElementById('discNome').value = d.nome;
-      document.getElementById('discCH').value = d.carga_horaria;
-    } else document.getElementById('discTit').textContent = 'Nova Disciplina';
+    document.getElementById('formDisciplina').reset(); document.getElementById('discId').value = id;
+    if (id) { const d = ADM.disciplinas.find(x => String(x.id) === String(id)); document.getElementById('discTit').textContent = 'Editar Disciplina'; document.getElementById('discNome').value = d.nome; document.getElementById('discCH').value = d.carga_horaria; }
+    else document.getElementById('discTit').textContent = 'Nova Disciplina';
     bootstrap.Modal.getOrCreateInstance(document.getElementById('modalDisciplina')).show();
   }
-
   async function salvarDisciplina(e) {
     if (e) e.preventDefault();
-    const res = await EducAPI.call({
-      action: 'admin_salvar_disciplina',
-      id: document.getElementById('discId').value || undefined,
-      nome: document.getElementById('discNome').value,
-      carga_horaria: Number(document.getElementById('discCH').value)
-    });
-    if (res && res.ok) { bootstrap.Modal.getInstance(document.getElementById('modalDisciplina')).hide(); EducNotify.toast(res.msg); carregarAdmin(); }
-    else if (res) EducNotify.erro('Erro', res.msg);
+    const res = await EducAPI.call({ action: 'admin_salvar_disciplina', id: document.getElementById('discId').value || undefined, nome: document.getElementById('discNome').value, carga_horaria: Number(document.getElementById('discCH').value) });
+    if (res && res.ok) { bootstrap.Modal.getInstance(document.getElementById('modalDisciplina')).hide(); EducNotify.toast(res.msg); carregarAdmin(); } else if (res) EducNotify.erro('Erro', res.msg);
   }
-
   async function excluirDisciplina(id) {
-    const ok = await EducNotify.confirmar('Excluir disciplina?', 'A disciplina será removida do catálogo.', 'Excluir', '#dc3545');
-    if (!ok) return;
-    const res = await EducAPI.call({ action: 'admin_excluir_disciplina', id });
-    if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
+    if (!(await EducNotify.confirmar('Excluir disciplina?', 'A disciplina será removida do catálogo.', 'Excluir', '#dc3545'))) return;
+    const res = await EducAPI.call({ action: 'admin_excluir_disciplina', id }); if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
   }
 
   function renderPacotes() {
     const q = document.getElementById('buscaPac').value.trim().toLowerCase();
-    const lista = ADM.pacotes.filter(p => !q || String(p.nome).toLowerCase().includes(q));
-    document.getElementById('tbodyPacotes').innerHTML = lista.map(p => `
+    document.getElementById('tbodyPacotes').innerHTML = ADM.pacotes.filter(p => !q || String(p.nome).toLowerCase().includes(q)).map(p => `
       <tr>
         <td class="fw-semibold">${esc(p.nome)}</td>
         <td><span class="badge ${p.categoria === 'CN' ? 'bg-secondary' : 'bg-warning text-dark'}">${esc(p.categoria)}</span></td>
-        <td>${p.duracao_meses}m</td>
-        <td>${p.carga_total_h}h</td>
-        <td>${(p.disciplinas || []).length}</td>
-        <td class="text-end text-nowrap">
-          <button class="btn btn-sm btn-outline-primary me-1" onclick="abrirModalPacote('${esc(p.id)}')">Editar</button>
-          <button class="btn btn-sm btn-outline-danger" onclick="excluirPacote('${esc(p.id)}')"><i class="fa-solid fa-trash"></i></button>
-        </td>
-      </tr>
-    `).join('');
+        <td>${p.duracao_meses}m</td><td>${p.carga_total_h}h</td><td>${(p.disciplinas || []).length}</td>
+        <td class="text-end text-nowrap"><button class="btn btn-sm btn-outline-primary me-1" onclick="abrirModalPacote('${esc(p.id)}')">Editar</button><button class="btn btn-sm btn-outline-danger" onclick="excluirPacote('${esc(p.id)}')"><i class="fa-solid fa-trash"></i></button></td>
+      </tr>`).join('');
   }
-
   function abrirModalPacote(id = '') {
-    document.getElementById('formPacote').reset();
-    document.getElementById('pacId').value = id;
-    document.getElementById('pacDiscList').innerHTML = '';
+    document.getElementById('formPacote').reset(); document.getElementById('pacId').value = id; document.getElementById('pacDiscList').innerHTML = '';
     if (id) {
       const p = ADM.pacotes.find(x => String(x.id) === String(id));
-      document.getElementById('pacTit').textContent = 'Editar Pacote';
-      document.getElementById('pacNome').value = p.nome;
-      document.getElementById('pacCat').value = p.categoria || 'NOVO';
-      document.getElementById('pacDur').value = p.duracao_meses;
-      document.getElementById('pacCH').value = p.carga_total_h;
-      document.getElementById('pacMens').value = p.mensalidade || '';
+      document.getElementById('pacTit').textContent = 'Editar Pacote'; document.getElementById('pacNome').value = p.nome;
+      document.getElementById('pacCat').value = p.categoria || 'NOVO'; document.getElementById('pacDur').value = p.duracao_meses;
+      document.getElementById('pacCH').value = p.carga_total_h; document.getElementById('pacMens').value = p.mensalidade || '';
       (p.disciplinas || []).forEach(d => addLinhaPacote(d.nome, d.versao, d.ch));
-    } else {
-      document.getElementById('pacTit').textContent = 'Novo Pacote';
-      addLinhaPacote();
-    }
+    } else { document.getElementById('pacTit').textContent = 'Novo Pacote'; addLinhaPacote(); }
     bootstrap.Modal.getOrCreateInstance(document.getElementById('modalPacote')).show();
   }
-
   function addLinhaPacote(nome = '', versao = '', ch = '') {
     const row = document.createElement('div');
     row.className = 'row g-1 align-items-center pac-disc-row';
@@ -1306,38 +693,25 @@
       <div class="col-md-6"><input type="text" class="form-control form-control-sm pd-nome" placeholder="Nome da disciplina" value="${esc(nome)}" required></div>
       <div class="col-md-3"><input type="text" class="form-control form-control-sm pd-ver" placeholder="Versão" value="${esc(versao)}"></div>
       <div class="col-md-2"><input type="number" class="form-control form-control-sm pd-ch" placeholder="CH" value="${esc(ch)}" required></div>
-      <div class="col-md-1 text-end"><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.pac-disc-row').remove()">&times;</button></div>
-    `;
+      <div class="col-md-1 text-end"><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.pac-disc-row').remove()">&times;</button></div>`;
     document.getElementById('pacDiscList').appendChild(row);
   }
-
   async function salvarPacote(e) {
     if (e) e.preventDefault();
     const discs = Array.from(document.querySelectorAll('.pac-disc-row')).map(r => ({
-      nome: r.querySelector('.pd-nome').value.trim(),
-      versao: r.querySelector('.pd-ver').value.trim() || '-',
-      ch: Number(r.querySelector('.pd-ch').value || 0)
+      nome: r.querySelector('.pd-nome').value.trim(), versao: r.querySelector('.pd-ver').value.trim() || '-', ch: Number(r.querySelector('.pd-ch').value || 0)
     })).filter(d => d.nome);
-
     const res = await EducAPI.call({
-      action: 'admin_salvar_pacote',
-      id: document.getElementById('pacId').value || undefined,
-      nome: document.getElementById('pacNome').value,
-      categoria: document.getElementById('pacCat').value,
-      duracao_meses: Number(document.getElementById('pacDur').value),
-      carga_total_h: Number(document.getElementById('pacCH').value),
-      mensalidade: document.getElementById('pacMens').value,
-      disciplinas: discs
+      action: 'admin_salvar_pacote', id: document.getElementById('pacId').value || undefined,
+      nome: document.getElementById('pacNome').value, categoria: document.getElementById('pacCat').value,
+      duracao_meses: Number(document.getElementById('pacDur').value), carga_total_h: Number(document.getElementById('pacCH').value),
+      mensalidade: document.getElementById('pacMens').value, disciplinas: discs
     });
-    if (res && res.ok) { bootstrap.Modal.getInstance(document.getElementById('modalPacote')).hide(); EducNotify.toast(res.msg); carregarAdmin(); }
-    else if (res) EducNotify.erro('Erro', res.msg);
+    if (res && res.ok) { bootstrap.Modal.getInstance(document.getElementById('modalPacote')).hide(); EducNotify.toast(res.msg); carregarAdmin(); } else if (res) EducNotify.erro('Erro', res.msg);
   }
-
   async function excluirPacote(id) {
-    const ok = await EducNotify.confirmar('Excluir pacote?', 'O pacote será removido do catálogo.', 'Excluir', '#dc3545');
-    if (!ok) return;
-    const res = await EducAPI.call({ action: 'admin_excluir_pacote', id });
-    if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
+    if (!(await EducNotify.confirmar('Excluir pacote?', 'O pacote será removido do catálogo.', 'Excluir', '#dc3545'))) return;
+    const res = await EducAPI.call({ action: 'admin_excluir_pacote', id }); if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
   }
 </script>
 </body>
