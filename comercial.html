@@ -425,7 +425,7 @@
 
   // ==================== CONEXÃO COM CONFIG.JS E APPS SCRIPT ====================
   function obterUrlServidor() {
-    if (typeof API_URL !== 'undefined' && API_URL && !API_URL.includes('COLE_SUA_URL')) {
+    if (typeof API_URL !== 'undefined' && API_URL && !API_URL.includes('https://script.google.com/macros/s/AKfycbzYAqdMlhBBJ_Mag4MCoHDokUnZgc2_znFqXlarKnw8p4MyL7rVpUcuGSVXLgsa4LhR/exec')) {
       return API_URL.trim();
     }
     const salva = localStorage.getItem('educ_api_url_override');
