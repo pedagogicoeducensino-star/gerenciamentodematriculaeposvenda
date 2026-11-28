@@ -227,62 +227,77 @@
   </div>
 </div>
 
-<!-- MODAL: CORRIGIR DEVOLUÇÃO -->
+<!-- MODAL: REGULARIZAR PENDÊNCIAS (SO EXIBE O QUE A SECRETARIA SINALIZOU) -->
 <div class="modal fade" id="modalCorrigir" tabindex="-1">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header bg-warning text-dark">
-        <h5 class="modal-title fw-bold"><i class="fa-solid fa-wrench me-2"></i>Corrigir Devolução (Prazo 24h)</h5>
+        <h5 class="modal-title fw-bold"><i class="fa-solid fa-wrench me-2"></i>Regularizar Pendências — Matrícula #<span id="corMatTit"></span></h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <form id="formCorrigir" onsubmit="enviarCorrecaoComercial(event); return false;">
         <input type="hidden" id="corMatId">
         <div class="modal-body">
-          <div id="corMotivoBox" class="alert alert-danger small"></div>
-          <div class="p-3 mb-3 rounded border border-warning bg-light">
-            <label class="form-label fw-bold text-danger small">Código de Devolução (Obrigatório) *</label>
-            <input type="text" id="corCodigo" class="form-control text-uppercase fw-bold" placeholder="ED-XXXX-XXXX" required>
+          <div id="corMotivoBox" class="alert alert-danger small mb-3"></div>
+
+          <!-- Só aparece se a Secretaria sinalizou TAXA -->
+          <div id="corBlocoTaxa" class="p-3 rounded border bg-light mb-3 d-none">
+            <h6 class="fw-bold small text-danger mb-2"><i class="fa-solid fa-money-bill me-1"></i>Ajustar Taxa de Matrícula</h6>
+            <div class="row g-2">
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Forma de Pagamento</label>
+                <select id="corTaxaForma" class="form-select form-select-sm">
+                  <option value="ISENTO">Isento</option>
+                  <option value="PIX">Pix</option>
+                  <option value="CARTAO_CREDITO">Cartão Crédito</option>
+                  <option value="CARTAO_DEBITO">Cartão Débito</option>
+                  <option value="DINHEIRO">Dinheiro</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Valor (R$)</label>
+                <input type="text" id="corTaxaValor" class="form-control form-control-sm" oninput="aplicarMascaraBRL(this)">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Comprovante</label>
+                <input type="text" id="corTaxaComp" class="form-control form-control-sm">
+              </div>
+            </div>
           </div>
-          <div class="row g-2">
-            <div class="col-md-6">
-              <label class="form-label small fw-semibold">Vendedor</label>
-              <select id="corVendedor" class="form-select form-select-sm"></select>
+
+          <!-- Só aparece se a Secretaria sinalizou MATERIAL -->
+          <div id="corBlocoMaterial" class="p-3 rounded border bg-light mb-3 d-none">
+            <h6 class="fw-bold small text-danger mb-2"><i class="fa-solid fa-book me-1"></i>Ajustar Material Didático / Campanha</h6>
+            <div class="row g-2">
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Forma / Campanha</label>
+                <input type="text" id="corMatInfo" class="form-control form-control-sm">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Valor (R$)</label>
+                <input type="text" id="corMatValor" class="form-control form-control-sm" oninput="aplicarMascaraBRL(this)">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Comprovante</label>
+                <input type="text" id="corMatComp" class="form-control form-control-sm">
+              </div>
             </div>
-            <div class="col-md-3">
-              <label class="form-label small fw-semibold">Taxa Forma</label>
-              <select id="corTaxaForma" class="form-select form-select-sm">
-                <option value="ISENTO">Isento</option>
-                <option value="PIX">Pix</option>
-                <option value="CARTAO_CREDITO">Cartão Crédito</option>
-                <option value="CARTAO_DEBITO">Cartão Débito</option>
-                <option value="DINHEIRO">Dinheiro</option>
-              </select>
-            </div>
-            <div class="col-md-3">
-              <label class="form-label small fw-semibold">Taxa Valor (R$)</label>
-              <input type="text" id="corTaxaValor" class="form-control form-control-sm" oninput="aplicarMascaraBRL(this)">
-            </div>
-            <div class="col-md-4">
-              <label class="form-label small fw-semibold">Comprovante Taxa</label>
-              <input type="text" id="corTaxaComp" class="form-control form-control-sm">
-            </div>
-            <div class="col-md-4">
-              <label class="form-label small fw-semibold">Material Forma / Campanha</label>
-              <input type="text" id="corMatInfo" class="form-control form-control-sm">
-            </div>
-            <div class="col-md-4">
-              <label class="form-label small fw-semibold">Material Valor (R$)</label>
-              <input type="text" id="corMatValor" class="form-control form-control-sm" oninput="aplicarMascaraBRL(this)">
-            </div>
-            <div class="col-12 mt-2">
-              <label class="form-label small fw-semibold">Descreva exatamente o que foi corrigido *</label>
-              <textarea id="corNota" class="form-control form-control-sm" rows="2" required></textarea>
-            </div>
+          </div>
+
+          <!-- Checklist dinâmico para documentos físicos/contratuais sinalizados -->
+          <div id="corBlocoDocs" class="p-3 rounded border bg-light mb-3 d-none">
+            <h6 class="fw-bold small text-danger mb-2"><i class="fa-solid fa-file-circle-check me-1"></i>Confirme a regularização dos itens sinalizados pela Secretaria:</h6>
+            <div id="corDocsLista" class="d-flex flex-column gap-1"></div>
+          </div>
+
+          <div>
+            <label class="form-label small fw-semibold">Observação da correção (opcional)</label>
+            <textarea id="corNota" class="form-control form-control-sm" rows="2" placeholder="Ex: Xerox do RG anexada e valor corrigido no contrato..."></textarea>
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn btn-educ">Validar Código e Reenviar à Secretaria</button>
+          <button type="submit" class="btn btn-educ"><i class="fa-solid fa-key me-1"></i>Reenviar e Gerar Novo Código de Entrega</button>
         </div>
       </form>
     </div>
@@ -467,7 +482,17 @@
     }).then(r => { if (r.isConfirmed) copiarTexto(codigo, 'Código ' + codigo + ' copiado!'); });
   }
 
+  const LABELS_PENDENCIAS = {
+    taxa: 'Taxa de Matrícula e Comprovante',
+    material: 'Material Didático / Campanha',
+    rg_cpf: 'Xerox RG e CPF (Titular e Aluno)',
+    endereco: 'Comprovante de Endereço (Titular e Aluno)',
+    mensalidades: 'Quantidade de Mensalidades e Vencimentos',
+    prazo_curso: 'Prazo do Curso e Matriz de Disciplinas'
+  };
+
   let MATRICULAS = [], METRICAS = {}, VENDEDORES = [], CAMPANHAS = [];
+  let COR_ITENS_ATUAIS = [], COR_MAT_ATUAL = null;
   const USER = EducAPI.requireAuth(['COMERCIAL', 'ADMIN']);
 
   if (USER) {
@@ -488,9 +513,8 @@
   }
 
   function popularSelectsComercial() {
-    const optVend = '<option value="">Selecione o vendedor...</option>' + VENDEDORES.map(v => `<option value="${esc(v.nome)}">${esc(v.nome)}</option>`).join('');
-    document.getElementById('cadVendedor').innerHTML = optVend;
-    document.getElementById('corVendedor').innerHTML = optVend;
+    document.getElementById('cadVendedor').innerHTML = '<option value="">Selecione o vendedor...</option>' +
+      VENDEDORES.map(v => `<option value="${esc(v.nome)}">${esc(v.nome)}</option>`).join('');
     document.getElementById('cadMatCampanha').innerHTML = '<option value="">Selecione a campanha...</option>' +
       CAMPANHAS.map(c => `<option value="${esc(c.nome)}" data-suporte="${c.exige_suporte_site ? '1' : '0'}">${esc(c.nome)}${c.exige_suporte_site ? ' (Suporte Site)' : ''}</option>`).join('');
   }
@@ -733,35 +757,79 @@
   function abrirModalCorrigir(matId) {
     const m = MATRICULAS.find(x => String(x.matricula_id) === String(matId));
     if (!m) return;
+    COR_MAT_ATUAL = m;
     document.getElementById('formCorrigir').reset();
     document.getElementById('corMatId').value = matId;
-    document.getElementById('corMotivoBox').innerHTML = `<strong>Motivo da devolução:</strong> ${esc(m.motivo_devolucao_atual)}`;
-    document.getElementById('corVendedor').value = m.vendedor_venda || '';
-    document.getElementById('corTaxaForma').value = m.taxa_forma || 'ISENTO';
-    document.getElementById('corTaxaValor').value = m.taxa_valor || '';
-    document.getElementById('corTaxaComp').value = m.taxa_comprovante || '';
-    document.getElementById('corMatInfo').value = m.material_houve === 'SIM' ? m.material_forma : m.material_campanha;
-    document.getElementById('corMatValor').value = m.material_valor || '';
+    document.getElementById('corMatTit').textContent = matId;
+
+    let itens = [];
+    try { itens = JSON.parse(m.itens_devolucao_json || '[]'); } catch { itens = []; }
+    COR_ITENS_ATUAIS = itens;
+
+    const listaHtml = itens.length
+      ? '<ul class="mb-1 ps-3">' + itens.map(k => `<li><strong>${esc(LABELS_PENDENCIAS[k] || k)}</strong></li>`).join('') + '</ul>'
+      : '';
+    document.getElementById('corMotivoBox').innerHTML = `
+      <div class="fw-bold mb-1"><i class="fa-solid fa-triangle-exclamation me-1"></i>Pendências sinalizadas pela Secretaria:</div>
+      ${listaHtml}
+      <div class="mt-1"><strong>Detalhe:</strong> ${esc(m.motivo_devolucao_atual || 'Regularizar itens acima.')}</div>`;
+
+    const temTaxa = itens.includes('taxa');
+    const temMat = itens.includes('material');
+    const docsOutros = itens.filter(k => k !== 'taxa' && k !== 'material');
+
+    document.getElementById('corBlocoTaxa').classList.toggle('d-none', !temTaxa);
+    if (temTaxa) {
+      document.getElementById('corTaxaForma').value = m.taxa_forma || 'ISENTO';
+      document.getElementById('corTaxaValor').value = m.taxa_valor || '';
+      document.getElementById('corTaxaComp').value = m.taxa_comprovante || '';
+    }
+
+    document.getElementById('corBlocoMaterial').classList.toggle('d-none', !temMat);
+    if (temMat) {
+      document.getElementById('corMatInfo').value = m.material_houve === 'SIM' ? (m.material_forma || '') : (m.material_campanha || '');
+      document.getElementById('corMatValor').value = m.material_valor || '';
+      document.getElementById('corMatComp').value = m.material_comprovante || '';
+    }
+
+    const boxDocs = document.getElementById('corBlocoDocs');
+    boxDocs.classList.toggle('d-none', docsOutros.length === 0);
+    document.getElementById('corDocsLista').innerHTML = docsOutros.map(k => `
+      <div class="form-check">
+        <input class="form-check-input cor-doc-chk" type="checkbox" id="chk_cor_${k}" required>
+        <label class="form-check-label small fw-semibold" for="chk_cor_${k}">Regularizei: ${esc(LABELS_PENDENCIAS[k] || k)}</label>
+      </div>`).join('');
+
     bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCorrigir')).show();
   }
 
   async function enviarCorrecaoComercial(e) {
     if (e) e.preventDefault();
-    const res = await EducAPI.call({
+    const payload = {
       action: 'corrigir_reenviar',
       matricula_id: document.getElementById('corMatId').value,
-      codigo_devolucao: document.getElementById('corCodigo').value,
-      vendedor_venda: document.getElementById('corVendedor').value,
-      taxa_forma: document.getElementById('corTaxaForma').value,
-      taxa_valor: document.getElementById('corTaxaValor').value,
-      taxa_comprovante: document.getElementById('corTaxaComp').value,
-      material_valor: document.getElementById('corMatValor').value,
-      nota_correcao: document.getElementById('corNota').value
-    }, 'Validando código e reenviando...');
+      nota_correcao: document.getElementById('corNota').value.trim()
+    };
+    if (COR_ITENS_ATUAIS.includes('taxa')) {
+      payload.taxa_forma = document.getElementById('corTaxaForma').value;
+      payload.taxa_valor = document.getElementById('corTaxaValor').value;
+      payload.taxa_comprovante = document.getElementById('corTaxaComp').value;
+    }
+    if (COR_ITENS_ATUAIS.includes('material')) {
+      if (COR_MAT_ATUAL && COR_MAT_ATUAL.material_houve === 'SIM') {
+        payload.material_forma = document.getElementById('corMatInfo').value;
+      } else {
+        payload.material_campanha = document.getElementById('corMatInfo').value;
+      }
+      payload.material_valor = document.getElementById('corMatValor').value;
+      payload.material_comprovante = document.getElementById('corMatComp').value;
+    }
+
+    const res = await EducAPI.call(payload, 'Reenviando e gerando novo código...');
     if (!res) return;
-    if (!res.ok) return EducNotify.erro('Código inválido ou erro', res.msg);
+    if (!res.ok) return EducNotify.erro('Erro ao reenviar', res.msg);
     bootstrap.Modal.getInstance(document.getElementById('modalCorrigir')).hide();
-    exibirProtocoloBonito('Novo Código de Entrega Gerado!', 'Correção registrada! Envie este novo código à Secretaria.', res.novo_codigo_entrega);
+    exibirProtocoloBonito('Novo Código de Entrega Gerado!', 'Pendências regularizadas! Informe este novo código à Secretaria para ela receber novamente.', res.novo_codigo_entrega);
     carregarComercial();
   }
 </script>
