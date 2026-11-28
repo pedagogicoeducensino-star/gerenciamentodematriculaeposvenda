@@ -8,7 +8,7 @@
 body {
   background-color: var(--educ-cream);
   color: var(--educ-dark);
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: 'Segoe UI', system-ui,url -apple-system, sans-serif;
 }
 .navbar-educ {
   background: linear-gradient(90deg, #ff6b00 0%, #ff9800 100%);
