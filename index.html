@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Educ Centro de Ensino — Acesso ao Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    :root {
+      --educ-orange: #ff6b00;
+      --educ-orange-hover: #e55d00;
+      --educ-gold: #d4af37;
+      --educ-cream: #fffdf5;
+      --educ-dark: #262626;
+    }
+    body { background-color: #fffdf5; color: #262626; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; margin: 0; }
+    .navbar-educ { background: linear-gradient(90deg, #ff6b00 0%, #ff9800 100%); box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+    .btn-educ { background-color: #ff6b00 !important; border-color: #ff6b00 !important; color: #ffffff !important; font-weight: 600; }
+    .btn-educ:hover { background-color: #e55d00 !important; border-color: #e55d00 !important; color: #ffffff !important; }
+    .nav-pills .nav-link { color: #555; background: #fff; border: 1px solid #e5e5e5; font-weight: 600; }
+    .nav-pills .nav-link.active { background-color: #ff6b00 !important; border-color: #ff6b00 !important; color: #fff !important; }
+    .card-kpi { border: none; border-left: 4px solid #ff6b00; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+    .card-kpi.gold { border-left-color: #d4af37; }
+    .card-kpi.danger { border-left-color: #dc3545; }
+    .card-kpi.success { border-left-color: #198754; }
+    .card-kpi.info { border-left-color: #0dcaf0; }
+    .code-box { font-family: 'Consolas', monospace; font-size: 1.4rem; letter-spacing: 2px; background: #fff3e0; border: 2px dashed #ff6b00; color: #b84a00; padding: 10px 20px; border-radius: 10px; display: inline-block; font-weight: 700; }
+    .timeline-item { border-left: 3px solid #ff6b00; padding-left: 16px; padding-bottom: 16px; position: relative; }
+    .timeline-item::before { content: ''; width: 12px; height: 12px; background: #d4af37; border: 2px solid #ff6b00; border-radius: 50%; position: absolute; left: -7.5px; top: 4px; }
+    .choice-btn { border: 2px solid #dee2e6; background: #fff; color: #444; font-weight: 600; border-radius: 10px; padding: 10px 14px; transition: all .15s; cursor: pointer; }
+    .choice-btn.active-sim { border-color: #198754; background: #e9f7ef; color: #146c43; }
+    .choice-btn.active-nao { border-color: #ff6b00; background: #fff3e6; color: #b84a00; }
+    .alerta-prio-item { border-left: 4px solid #dc3545; background: #fff; border-radius: 8px; padding: 10px 14px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+    .alerta-prio-item.aviso { border-left-color: #ff9800; }
+    .swal2-popup { border-radius: 16px !important; font-family: 'Segoe UI', system-ui, sans-serif !important; }
+</style>
+</head>
+<body style="background-color:#fffdf5;">
+<div id="loadingOverlay" style="display:none;position:fixed;inset:0;background:rgba(255,253,245,.88);z-index:9999;align-items:center;justify-content:center;">
+  <div style="text-align:center;">
+    <div class="spinner-border" style="color:#ff6b00;width:3rem;height:3rem;" role="status"></div>
+    <p class="mt-2 fw-semibold text-secondary" id="loadingText">Sincronizando com a Educ...</p>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row justify-content-center align-items-center" style="min-height:82vh;">
+    <div class="col-md-5 col-lg-4">
+      <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="p-4 text-center text-white" style="background:linear-gradient(135deg,#ff6b00,#d4af37);">
+          <i class="fa-solid fa-graduation-cap fa-2x mb-2"></i>
+          <h4 class="mb-0 fw-bold">Educ Centro de Ensino</h4>
+          <small>Portal de Matrículas, Pós-Venda &amp; Aditivos</small>
+        </div>
+        <div class="card-body p-4 bg-white">
+          <div id="avisoConfig" class="alert alert-warning small d-none">
+            <strong>Servidor não vinculado:</strong> cole a URL do Apps Script no <code>config.js</code> ou <a href="#" onclick="abrirConfigUrl();return false;">configure aqui</a>.
+          </div>
+
+          <form id="formLogin" onsubmit="fazerLogin(event); return false;">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Senha de Acesso Individual</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="fa-solid fa-lock text-secondary"></i></span>
+                <input type="password" id="loginSenha" class="form-control form-control-lg" placeholder="Digite sua senha" required autofocus>
+              </div>
+              <div class="form-text">Sem e-mail. O sistema direciona automaticamente para o seu setor.</div>
+            </div>
+            <button type="submit" class="btn btn-educ w-100 py-2 fs-6">
+              <i class="fa-solid fa-right-to-bracket me-2"></i>Entrar
+            </button>
+          </form>
+
+          <div class="text-center mt-3">
+            <button type="button" class="btn btn-link btn-sm text-muted text-decoration-none" onclick="abrirConfigUrl()">
+              <i class="fa-solid fa-gear me-1"></i>Configurar URL do Servidor (.gs)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+
+  // ==================== NOTIFICAÇÕES INTELIGENTES DO PAINEL ====================
+  const EducNotify = {
+    toast(msg, icon = 'success') {
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: icon,
+        title: msg,
+        showConfirmButton: false,
+        timer: 3200,
+        timerProgressBar: true,
+        background: '#ffffff',
+        color: '#262626'
+      });
+    },
+    info(titulo, texto, icon = 'info') {
+      return Swal.fire({
+        icon: icon,
+        title: titulo,
+        html: texto,
+        confirmButtonText: 'Entendi',
+        confirmButtonColor: '#ff6b00'
+      });
+    },
+    erro(titulo, texto) {
+      return Swal.fire({
+        icon: 'error',
+        title: titulo || 'Atenção',
+        text: texto || '',
+        confirmButtonText: 'Fechar',
+        confirmButtonColor: '#dc3545'
+      });
+    },
+    async confirmar(titulo, texto, btnOk = 'Confirmar', corOk = '#ff6b00') {
+      const r = await Swal.fire({
+        icon: 'question',
+        title: titulo,
+        html: texto,
+        showCancelButton: true,
+        confirmButtonText: btnOk,
+        cancelButtonText: 'Cancelar',
+        confirmButtonColor: corOk,
+        cancelButtonColor: '#6c757d',
+        reverseButtons: true
+      });
+      return r.isConfirmed;
+    }
+  };
+
+  // ==================== MÁSCARA MOEDA REAL (BRL) ====================
+  function aplicarMascaraBRL(input) {
+    let digits = String(input.value || '').replace(/\D/g, '');
+    if (!digits) { input.value = ''; return; }
+    // Limita a 9 dígitos (até R$ 9.999.999,99)
+    digits = digits.slice(0, 9);
+    const numero = parseInt(digits, 10) / 100;
+    input.value = numero.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function parseBRL(str) {
+    if (!str) return 0;
+    const limpo = String(str).replace(/[^\d,]/g, '').replace(',', '.');
+    return parseFloat(limpo) || 0;
+  }
+
+  function formatarFormaPagamento(cod) {
+    const map = {
+      PIX: 'Pix',
+      CARTAO_CREDITO: 'Cartão de Crédito',
+      CARTAO_DEBITO: 'Cartão de Débito',
+      CARTAO: 'Cartão',
+      DINHEIRO: 'Dinheiro',
+      ISENTO: 'Isento'
+    };
+    return map[cod] || cod || '-';
+  }
+
+  // ==================== CONEXÃO COM CONFIG.JS E APPS SCRIPT ====================
+  function obterUrlServidor() {
+    if (typeof API_URL !== 'undefined' && API_URL && !API_URL.includes('COLE_SUA_URL')) {
+      return API_URL.trim();
+    }
+    const salva = localStorage.getItem('educ_api_url_override');
+    return salva ? salva.trim() : '';
+  }
+
+  const EducAPI = {
+    getToken() { return sessionStorage.getItem('educ_token'); },
+    getUser() {
+      try { return JSON.parse(sessionStorage.getItem('educ_user') || 'null'); }
+      catch (e) { return null; }
+    },
+    setSession(token, user) {
+      sessionStorage.setItem('educ_token', token);
+      sessionStorage.setItem('educ_user', JSON.stringify(user));
+    },
+    logout() {
+      sessionStorage.clear();
+      window.location.href = 'index.html';
+    },
+    routeByPerfil(perfil) {
+      if (perfil === 'ADMIN') return 'admin.html';
+      if (perfil === 'SECRETARIA') return 'secretaria.html';
+      if (perfil === 'COMERCIAL') return 'comercial.html';
+      return 'index.html';
+    },
+    requireAuth(perfisPermitidos) {
+      const token = this.getToken();
+      const user = this.getUser();
+      if (!token || !user) { window.location.href = 'index.html'; return null; }
+      if (perfisPermitidos && !perfisPermitidos.includes(user.perfil)) {
+        window.location.href = this.routeByPerfil(user.perfil);
+        return null;
+      }
+      const navName = document.getElementById('navUserName');
+      const navPerfil = document.getElementById('navUserPerfil');
+      const labels = {
+        ADMIN: 'ADMINISTRATIVO / PEDAGÓGICO',
+        SECRETARIA: 'SECRETARIA DA ESCOLA',
+        COMERCIAL: 'GERÊNCIA COMERCIAL'
+      };
+      if (navName) navName.textContent = user.nome;
+      if (navPerfil) navPerfil.textContent = labels[user.perfil] || user.perfil;
+      return user;
+    },
+    toggleLoading(show, msg) {
+      const el = document.getElementById('loadingOverlay');
+      const txt = document.getElementById('loadingText');
+      if (txt && msg) txt.textContent = msg;
+      if (el) el.style.display = show ? 'flex' : 'none';
+    },
+    async call(payload, loadingMsg) {
+      const url = obterUrlServidor();
+      if (!url) {
+        EducNotify.erro('Servidor não configurado', 'Cole a URL do Apps Script no arquivo config.js.');
+        return null;
+      }
+      this.toggleLoading(true, loadingMsg || 'Sincronizando com a Educ...');
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 18000);
+      try {
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(Object.assign({ token: this.getToken() }, payload)),
+          signal: controller.signal
+        });
+        const texto = await resp.text();
+        let data;
+        try { data = JSON.parse(texto); }
+        catch (err) { throw new Error('Resposta inválida do Google Apps Script. Confirme se a implantação está pública ("Qualquer pessoa").'); }
+        if (data.authError) {
+          await EducNotify.erro('Sessão encerrada', data.msg);
+          this.logout();
+          return null;
+        }
+        return data;
+      } catch (err) {
+        if (err.name === 'AbortError') {
+          EducNotify.erro('Tempo esgotado', 'O servidor Google demorou mais de 18s para responder. Tente novamente.');
+        } else {
+          EducNotify.erro('Falha de comunicação', err.message);
+        }
+        return null;
+      } finally {
+        clearTimeout(timer);
+        this.toggleLoading(false);
+      }
+    }
+  };
+
+  function esc(str) {
+    return String(str == null ? '' : str).replace(/[&<>"']/g, m => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]
+    ));
+  }
+
+  function fmtDH(iso) {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    return isNaN(d.getTime()) ? String(iso) : d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+  }
+
+  function fmtDataBR(isoDate) {
+    if (!isoDate) return '-';
+    const s = String(isoDate).split('T')[0];
+    const p = s.split('-');
+    return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : s;
+  }
+
+  function copiarTexto(texto, label = 'Copiado para a área de transferência!') {
+    navigator.clipboard.writeText(texto || '');
+    EducNotify.toast(label, 'success');
+  }
+
+  function badgeStatus(st) {
+    const map = {
+      CADASTRADA_COMERCIAL: ['bg-light text-dark border border-warning', 'Cadastrada (Gerar Código)'],
+      AGUARDANDO_RECEBIMENTO: ['bg-secondary', 'Aguardando Secretaria'],
+      EM_CONFERENCIA: ['bg-info text-dark', 'Em Conferência (24h)'],
+      DEVOLVIDA_COMERCIAL: ['bg-danger', 'Devolvida ao Comercial (24h)'],
+      CORRIGIDA_AGUARDANDO_CONFERENCIA: ['bg-primary', 'Corrigida — Reenviada'],
+      APROVADA: ['bg-success', 'Conferência Aprovada']
+    };
+    const [cls, txt] = map[st] || ['bg-dark', st || '-'];
+    return `<span class="badge ${cls}">${txt}</span>`;
+  }
+
+  function renderPrazosHtml(m) {
+    const agora = Date.now();
+    let html = '';
+    if (m.status_atual === 'EM_CONFERENCIA' && m.prazo_conferencia_24h) {
+      const h = Math.round((new Date(m.prazo_conferencia_24h).getTime() - agora) / 3600000);
+      const cls = h < 0 ? 'text-danger fw-bold' : (h <= 4 ? 'text-warning fw-bold' : 'text-muted');
+      html += `<div class="small ${cls}" style="font-size:.74rem;"><i class="fa-regular fa-clock me-1"></i>${h < 0 ? 'Conferência 24h vencida!' : 'Restam ' + h + 'h p/ conferir'}</div>`;
+    }
+    if (m.status_atual === 'DEVOLVIDA_COMERCIAL' && m.prazo_correcao_24h) {
+      const h = Math.round((new Date(m.prazo_correcao_24h).getTime() - agora) / 3600000);
+      const cls = h < 0 ? 'text-danger fw-bold' : (h <= 4 ? 'text-warning fw-bold' : 'text-muted');
+      html += `<div class="small ${cls}" style="font-size:.74rem;"><i class="fa-solid fa-hourglass-half me-1"></i>${h < 0 ? 'Prazo 24h Comercial vencido!' : 'Comercial: restam ' + h + 'h'}</div>`;
+    }
+    if (m.sla_pos_venda_limite && (!m.pos_venda_status || m.pos_venda_status === 'NAO_INICIADO')) {
+      const venc = new Date(m.sla_pos_venda_limite).getTime() < agora;
+      html += `<div class="small ${venc ? 'text-danger fw-bold' : 'text-muted'}" style="font-size:.72rem;">Pós-venda (24h úteis): ${fmtDH(m.sla_pos_venda_limite)}</div>`;
+    } else if (m.pos_venda_status && m.pos_venda_status !== 'NAO_INICIADO') {
+      html += `<div class="small text-success fw-semibold" style="font-size:.72rem;"><i class="fa-solid fa-check-double me-1"></i>Pós-venda: ${esc(m.pos_venda_status)}</div>`;
+    }
+    return html;
+  }
+
+  async function abrirTimelineCompartilhada(matId) {
+    const res = await EducAPI.call({ action: 'timeline', matricula_id: matId }, 'Carregando Linha do Tempo...');
+    if (!res || !res.ok) return;
+    document.getElementById('tlMat').textContent = matId;
+    document.getElementById('tlBody').innerHTML = (res.eventos || []).map(ev => `
+      <div class="timeline-item">
+        <div class="d-flex justify-content-between">
+          <strong class="text-dark">${esc(String(ev.acao || '').replace(/_/g, ' '))}</strong>
+          <span class="small text-muted">${fmtDH(ev.data_hora)}</span>
+        </div>
+        <div class="small text-secondary mb-1">
+          <i class="fa-solid fa-user me-1"></i>${esc(ev.usuario_nome)}
+          <span class="badge bg-light text-dark border ms-1">${esc(ev.setor || '')}</span>
+        </div>
+        <div class="small bg-light p-2 rounded border">${esc(ev.detalhes)}</div>
+      </div>
+    `).join('') || '<p class="text-muted">Nenhum evento registrado ainda.</p>';
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalTimeline')).show();
+  }
+
+  function exibirProtocoloBonito(titulo, subtitulo, codigo) {
+    Swal.fire({
+      icon: 'success',
+      title: titulo,
+      html: `
+        <p class="small text-muted mb-3">${subtitulo}</p>
+        <div class="mb-3"><span class="code-box">${esc(codigo)}</span></div>
+      `,
+      showCancelButton: true,
+      confirmButtonText: '<i class="fa-regular fa-copy me-1"></i>Copiar Código',
+      cancelButtonText: 'Fechar',
+      confirmButtonColor: '#ff6b00',
+      cancelButtonColor: '#6c757d'
+    }).then(r => {
+      if (r.isConfirmed) copiarTexto(codigo, 'Código ' + codigo + ' copiado!');
+    });
+  }
+
+
+  window.addEventListener('DOMContentLoaded', () => {
+    if (!obterUrlServidor()) document.getElementById('avisoConfig').classList.remove('d-none');
+    const u = EducAPI.getUser();
+    if (EducAPI.getToken() && u) window.location.href = EducAPI.routeByPerfil(u.perfil);
+  });
+
+  async function abrirConfigUrl() {
+    const { value: nova } = await Swal.fire({
+      title: 'URL do Servidor (.gs)',
+      input: 'url',
+      inputLabel: 'Cole o endereço Web App terminado em /exec',
+      inputValue: obterUrlServidor(),
+      showCancelButton: true,
+      confirmButtonText: 'Salvar URL',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#ff6b00'
+    });
+    if (nova && nova.trim()) {
+      localStorage.setItem('educ_api_url_override', nova.trim());
+      document.getElementById('avisoConfig').classList.add('d-none');
+      EducNotify.toast('URL salva com sucesso!');
+    }
+  }
+
+  async function fazerLogin(e) {
+    if (e) e.preventDefault();
+    const res = await EducAPI.call({
+      action: 'login',
+      senha: document.getElementById('loginSenha').value
+    }, 'Validando acesso...');
+    if (!res) return;
+    if (!res.ok) {
+      EducNotify.erro('Acesso negado', res.msg);
+      return;
+    }
+    EducAPI.setSession(res.token, res.user);
+    window.location.href = EducAPI.routeByPerfil(res.user.perfil);
+  }
+</script>
+</body>
+</html>
