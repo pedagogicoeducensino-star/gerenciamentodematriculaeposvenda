@@ -66,7 +66,7 @@
   <ul class="nav nav-pills mb-4 gap-2" id="comNav">
     <li class="nav-item">
       <button class="nav-link active" id="btnComMat" onclick="trocarAbaComercial('tabMatriculas', this)">
-        <i class="fa-solid fa-file-signature me-1"></i>1. Matrículas &amp; Entregas
+        <i class="fa-solid fa-file-signature me-1"></i>1. Matrículas &amp; Entregas <span id="badgeQtdFila" class="badge bg-dark ms-1">0</span>
       </button>
     </li>
     <li class="nav-item">
@@ -76,7 +76,7 @@
     </li>
   </ul>
 
-  <!-- ABA 1: MATRÍCULAS E ENTREGAS -->
+  <!-- ABA 1: MATRÍCULAS E ENTREGAS (SÓ EM ANDAMENTO — PÓS-VENDA CONCLUÍDO SAI AUTOMATICAMENTE) -->
   <section id="tabMatriculas" class="com-tab">
     <div class="row g-3 mb-4" id="kpiRow"></div>
 
@@ -90,14 +90,14 @@
         <div class="d-flex flex-wrap gap-2">
           <input type="text" id="filtroBusca" class="form-control form-control-sm" style="width:240px;" placeholder="Buscar matrícula ou vendedor..." oninput="renderTabela()">
           <select id="filtroStatus" class="form-select form-select-sm" style="width:250px;" onchange="renderTabela()">
-            <option value="">Todos os status</option>
+            <option value="">Todos em andamento</option>
             <option value="CADASTRADA_COMERCIAL">Cadastrada (Aguard. Gerar Código)</option>
             <option value="AGUARDANDO_RECEBIMENTO">Código Gerado — Aguard. Secretaria</option>
             <option value="EM_CONFERENCIA">Em Conferência na Secretaria</option>
             <option value="DEVOLVIDA_COMERCIAL">Devolvida (Corrigir em 24h)</option>
             <option value="PENDENCIA_CORRIGIDA_COMERCIAL">Corrigida (Gerar Código Devolução)</option>
             <option value="CORRIGIDA_AGUARDANDO_CONFERENCIA">Devolvida à Secretaria — Aguard. Receb.</option>
-            <option value="APROVADA">Aprovada pela Secretaria</option>
+            <option value="APROVADA">Aprovada — Aguard. Pós-Venda</option>
           </select>
         </div>
       </div>
@@ -108,7 +108,7 @@
         <table class="table table-hover align-middle mb-0">
           <thead class="table-light">
             <tr>
-              <th>Matrícula / Vendedor</th>
+              <th>Matrícula / Competência</th>
               <th>Taxa de Matrícula</th>
               <th>Material Didático / Campanha</th>
               <th>Status &amp; Prazos</th>
@@ -127,8 +127,8 @@
     <div class="card border-0 shadow-sm rounded-3 mb-3">
       <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
-          <h6 class="fw-bold mb-0"><i class="fa-solid fa-headset me-2 text-warning"></i>Histórico de Pós-Vendas Realizados</h6>
-          <small class="text-muted">Acompanhe os atendimentos da Secretaria e eventuais divergências sinalizadas.</small>
+          <h6 class="fw-bold mb-0"><i class="fa-solid fa-headset me-2 text-warning"></i>Histórico de Pós-Vendas Concluídos</h6>
+          <small class="text-muted">Matrículas finalizadas no Pós-Venda saem da fila operacional e ficam registradas aqui.</small>
         </div>
         <div class="d-flex flex-wrap gap-2">
           <button class="btn btn-outline-danger btn-sm fw-semibold" onclick="abrirModalRelatorioComercial('POS_VENDA')"><i class="fa-solid fa-file-pdf me-1"></i>Relatório PDF</button>
@@ -150,7 +150,7 @@
               <th>Matrícula / Aluno</th>
               <th>Colaborador / Data</th>
               <th>Situação</th>
-              <th>Resumo das Observações / Divergências</th>
+              <th>Divergências Apontadas</th>
             </tr>
           </thead>
           <tbody id="tbodyHistoricoPV"></tbody>
@@ -160,7 +160,7 @@
   </section>
 </div>
 
-<!-- MODAL: CADASTRAR / EDITAR MATRÍCULA -->
+<!-- MODAL: CADASTRAR / EDITAR MATRÍCULA (COM DATA DA MATRÍCULA E ALERTA RETROATIVO) -->
 <div class="modal fade" id="modalCadastro" tabindex="-1">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
@@ -172,13 +172,17 @@
         <input type="hidden" id="cadModoEdicao" value="">
         <div class="modal-body modal-body-scroll">
           <div class="row g-3 mb-3">
-            <div class="col-md-5">
+            <div class="col-md-4">
               <label class="form-label fw-semibold">Nº da Matrícula *</label>
-              <input type="text" id="cadMatId" class="form-control form-control-lg fw-bold" placeholder="Ex: 2020">
+              <input type="text" id="cadMatId" class="form-control fw-bold" placeholder="Ex: 2020">
             </div>
-            <div class="col-md-7">
-              <label class="form-label fw-semibold">Vendedor que realizou a venda *</label>
-              <select id="cadVendedor" class="form-select form-select-lg"></select>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Data da Matrícula *</label>
+              <input type="date" id="cadDataMat" class="form-control">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Vendedor *</label>
+              <select id="cadVendedor" class="form-select"></select>
             </div>
           </div>
 
@@ -403,6 +407,20 @@
       const r = await Swal.fire({ icon: 'question', title: titulo, html: texto, showCancelButton: true, confirmButtonText: btnOk, cancelButtonText: 'Cancelar', confirmButtonColor: corOk, cancelButtonColor: '#6c757d', reverseButtons: true });
       return r.isConfirmed;
     },
+    async alertaRetroativa(compLabel) {
+      const r = await Swal.fire({
+        icon: 'warning',
+        title: 'ATENÇÃO! MATRÍCULA RETROATIVA',
+        html: `<p class="mb-2">Você está tentando registrar uma matrícula referente a um período anterior (<strong>${compLabel}</strong>) que já foi encerrado.</p><p class="fw-bold text-danger mb-0">Tem certeza de que deseja continuar?</p>`,
+        showCancelButton: true,
+        confirmButtonText: 'Sim, continuar',
+        cancelButtonText: 'Cancelar',
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#6c757d',
+        allowOutsideClick: false
+      });
+      return r.isConfirmed;
+    },
     async alertaObrigatorioCGD() {
       const r = await Swal.fire({
         icon: 'warning', title: 'ATENÇÃO! ATUALIZAÇÃO OBRIGATÓRIA NO CGD',
@@ -412,6 +430,17 @@
       return r.isConfirmed;
     }
   };
+
+  function isPVFinalizado(m) { return Boolean(m && m.pos_venda_status && m.pos_venda_status !== 'NAO_INICIADO'); }
+
+  function obterCompetenciaInfo(iso) {
+    if (!iso) return { label: '-', atrasadoMes: false };
+    const p = String(iso).split('T')[0].split('-');
+    if (p.length < 2) return { label: '-', atrasadoMes: false };
+    const ano = Number(p[0]), mes = Number(p[1]);
+    const hoje = new Date(), anoAtual = hoje.getFullYear(), mesAtual = hoje.getMonth() + 1;
+    return { label: `${String(mes).padStart(2,'0')}/${ano}`, atrasadoMes: (ano < anoAtual) || (ano === anoAtual && mes < mesAtual) };
+  }
 
   function aplicarMascaraBRL(input) {
     let digits = String(input.value || '').replace(/\D/g, '');
@@ -475,11 +504,11 @@
     const map = {
       CADASTRADA_COMERCIAL: ['bg-light text-dark border border-warning', 'Cadastrada (Gerar Código)'],
       AGUARDANDO_RECEBIMENTO: ['bg-secondary', 'Aguardando Secretaria'],
-      EM_CONFERENCIA: ['bg-info text-dark', 'Em Conferência (24h)'],
+      EM_CONFERENCIA: ['bg-info text-dark', 'Recebida — Em Conferência'],
       DEVOLVIDA_COMERCIAL: ['bg-danger', 'Devolvida ao Comercial (24h)'],
       PENDENCIA_CORRIGIDA_COMERCIAL: ['bg-warning text-dark', 'Correção Sinalizada (Gerar Código)'],
       CORRIGIDA_AGUARDANDO_CONFERENCIA: ['bg-primary', 'Devolvida — Aguard. Secretaria'],
-      APROVADA: ['bg-success', 'Conferência Aprovada']
+      APROVADA: ['bg-success', 'Conferência Aprovada (Aguard. Pós-Venda)']
     };
     const [cls, txt] = map[st] || ['bg-dark', st || '-'];
     return `<span class="badge ${cls}">${txt}</span>`;
@@ -487,16 +516,17 @@
 
   function renderPrazosHtml(m) {
     const agora = Date.now(); let html = '';
+    const comp = obterCompetenciaInfo(m.data_matricula || m.data_cadastro);
+    if (comp.atrasadoMes && !isPVFinalizado(m)) {
+      html += `<div class="small text-danger fw-bold" style="font-size:.73rem;"><i class="fa-solid fa-calendar-xmark me-1"></i>FORA DO PRAZO (Comp: ${comp.label})</div>`;
+    }
     if (m.status_atual === 'EM_CONFERENCIA' && m.prazo_conferencia_24h) {
       const h = Math.round((new Date(m.prazo_conferencia_24h).getTime() - agora) / 3600000);
-      html += `<div class="small ${h < 0 ? 'text-danger fw-bold' : 'text-muted'}" style="font-size:.74rem;"><i class="fa-regular fa-clock me-1"></i>${h < 0 ? 'Conferência 24h vencida!' : 'Restam ' + h + 'h p/ conferir'}</div>`;
+      html += `<div class="small ${h < 0 ? 'text-danger fw-bold' : 'text-muted'}" style="font-size:.73rem;"><i class="fa-regular fa-clock me-1"></i>${h < 0 ? 'Conferência 24h vencida!' : 'Restam ' + h + 'h p/ conferir'}</div>`;
     }
     if (m.status_atual === 'DEVOLVIDA_COMERCIAL' && m.prazo_correcao_24h) {
       const h = Math.round((new Date(m.prazo_correcao_24h).getTime() - agora) / 3600000);
-      html += `<div class="small ${h < 0 ? 'text-danger fw-bold' : 'text-muted'}" style="font-size:.74rem;"><i class="fa-solid fa-hourglass-half me-1"></i>${h < 0 ? 'Prazo 24h Comercial vencido!' : 'Comercial: restam ' + h + 'h'}</div>`;
-    }
-    if (m.pos_venda_status && m.pos_venda_status !== 'NAO_INICIADO') {
-      html += `<div class="small text-success fw-semibold" style="font-size:.72rem;"><i class="fa-solid fa-check-double me-1"></i>Pós-venda: ${esc(m.pos_venda_status)}</div>`;
+      html += `<div class="small ${h < 0 ? 'text-danger fw-bold' : 'text-muted'}" style="font-size:.73rem;"><i class="fa-solid fa-hourglass-half me-1"></i>${h < 0 ? 'Prazo 24h Comercial vencido!' : 'Comercial: restam ' + h + 'h'}</div>`;
     }
     return html;
   }
@@ -553,6 +583,7 @@
     VENDEDORES = (res.vendedores || []).filter(v => v.ativo);
     CAMPANHAS = (res.campanhas || []).filter(c => c.ativo);
     POS_VENDAS = res.pos_vendas || [];
+    document.getElementById('badgeQtdFila').textContent = MATRICULAS.filter(m => !isPVFinalizado(m)).length;
     document.getElementById('badgeQtdPV').textContent = POS_VENDAS.length;
     popularSelectsComercial();
     renderKPIs();
@@ -574,9 +605,9 @@
     else { alerta.classList.add('d-none'); alerta.classList.remove('d-flex'); }
     const cards = [
       { label: 'Aguard. Gerar Código', val: METRICAS.cadastradas || 0, cls: 'info' },
-      { label: 'Entregues / Conferência', val: (METRICAS.aguardando_recebimento || 0) + (METRICAS.em_conferencia || 0), cls: 'gold' },
+      { label: 'Na Secretaria (Conferência)', val: (METRICAS.aguardando_recebimento || 0) + (METRICAS.em_conferencia || 0), cls: 'gold' },
       { label: 'Devolvidas (24h)', val: dev, cls: 'danger' },
-      { label: 'Aprovadas', val: METRICAS.aprovadas || 0, cls: 'success' }
+      { label: 'Concluídas (Pós-Venda)', val: POS_VENDAS.length, cls: 'success' }
     ];
     document.getElementById('kpiRow').innerHTML = cards.map(c => `
       <div class="col-6 col-md-3"><div class="card card-kpi ${c.cls} p-3 bg-white h-100"><div class="small text-muted fw-semibold">${c.label}</div><div class="fs-3 fw-bold mt-1">${c.val}</div></div></div>`).join('');
@@ -592,15 +623,23 @@
     const q = document.getElementById('filtroBusca').value.trim().toLowerCase();
     const st = document.getElementById('filtroStatus').value;
     const peso = { DEVOLVIDA_COMERCIAL: 1, PENDENCIA_CORRIGIDA_COMERCIAL: 2, CADASTRADA_COMERCIAL: 3, AGUARDANDO_RECEBIMENTO: 4, CORRIGIDA_AGUARDANDO_CONFERENCIA: 4, EM_CONFERENCIA: 5, APROVADA: 6 };
+
     const lista = MATRICULAS.filter(m => {
+      // Remove da fila operacional se o Pós-Venda já foi finalizado
+      if (isPVFinalizado(m)) return false;
       const txt = `${m.matricula_id} ${m.vendedor_venda} ${m.material_campanha}`.toLowerCase();
       return (!q || txt.includes(q)) && (!st || m.status_atual === st);
-    }).sort((a, b) => (peso[a.status_atual] || 9) - (peso[b.status_atual] || 9));
+    }).sort((a, b) => {
+      const pDiff = (peso[a.status_atual] || 9) - (peso[b.status_atual] || 9);
+      if (pDiff !== 0) return pDiff;
+      return new Date(a.data_entrega || a.data_cadastro || 0).getTime() - new Date(b.data_entrega || b.data_cadastro || 0).getTime();
+    });
 
     const tb = document.getElementById('tbodyComercial');
-    if (!lista.length) { tb.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Nenhuma matrícula cadastrada.</td></tr>'; return; }
+    if (!lista.length) { tb.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Nenhuma matrícula pendente na fila operacional.</td></tr>'; return; }
 
     tb.innerHTML = lista.map(m => {
+      const comp = obterCompetenciaInfo(m.data_matricula || m.data_cadastro);
       const taxaTxt = (m.taxa_houve === 'SIM' || (m.taxa_forma && m.taxa_forma !== 'ISENTO'))
         ? `<strong>${formatarFormaPagamento(m.taxa_forma)}</strong> — R$ ${esc(m.taxa_valor || '0,00')}<div class="text-muted" style="font-size:.73rem;"><i class="fa-solid fa-paperclip me-1"></i>${esc(m.taxa_comprovante || 'Comprovante')}</div>`
         : '<span class="text-muted">Sem taxa (Isento)</span>';
@@ -625,6 +664,7 @@
       return `
         <tr>
           <td class="fw-bold">#${esc(m.matricula_id)}
+            <span class="badge ${comp.atrasadoMes ? 'bg-danger' : 'bg-light text-dark border'} ms-1" style="font-size:.68rem;">Comp: ${comp.label}</span>
             <div class="small fw-normal text-primary"><i class="fa-solid fa-user-tie me-1"></i>${esc(m.vendedor_venda || m.vendedor_nome || '-')}</div>
             <div class="small text-muted" style="font-size:.72rem;">${m.data_entrega ? 'Entregue: ' + fmtDH(m.data_entrega) : 'Salva: ' + fmtDH(m.data_cadastro || m.atualizado_em)}</div>
           </td>
@@ -641,7 +681,7 @@
     const q = document.getElementById('filtroBuscaPV').value.trim().toLowerCase();
     const sit = document.getElementById('filtroSitPV').value.toLowerCase();
     const lista = POS_VENDAS.filter(p => {
-      const txt = `${p.matricula_id} ${p.aluno_nome} ${p.responsavel_atendimento} ${p.ocorrencia_texto}`.toLowerCase();
+      const txt = `${p.matricula_id} ${p.aluno_nome} ${p.responsavel_atendimento}`.toLowerCase();
       const st = String(p.status_pv || '').toLowerCase();
       return (!q || txt.includes(q)) && (!sit || st.includes(sit));
     });
@@ -653,7 +693,7 @@
       let divsHtml = '';
       try {
         const divs = JSON.parse(p.divergencias_json || '[]');
-        if (Array.isArray(divs) && divs.length) divsHtml = '<ul class="mb-1 ps-3 text-danger small">' + divs.map(d => `<li><strong>${esc(d.label || d.item)}:</strong> ${esc(d.correto || d.nota || '')}</li>`).join('') + '</ul>';
+        if (Array.isArray(divs) && divs.length) divsHtml = '<ul class="mb-0 ps-3 text-danger small">' + divs.map(d => `<li><strong>${esc(d.label || d.item)}:</strong> ${esc(d.correto || d.nota || '')}</li>`).join('') + '</ul>';
       } catch (e) {}
       return `
         <tr>
@@ -679,6 +719,7 @@
       document.getElementById('cadModalTit').innerHTML = '<i class="fa-solid fa-pen me-2"></i>Editar Matrícula #' + esc(matIdEditar);
       document.getElementById('cadMatId').value = m.matricula_id;
       document.getElementById('cadMatId').readOnly = true;
+      document.getElementById('cadDataMat').value = m.data_matricula ? String(m.data_matricula).split('T')[0] : new Date().toISOString().split('T')[0];
       document.getElementById('cadVendedor').value = m.vendedor_venda || '';
       setTaxaHouve(m.taxa_houve === 'SIM' ? 'SIM' : 'NAO');
       if (m.taxa_houve === 'SIM') {
@@ -697,6 +738,7 @@
       document.getElementById('cadModoEdicao').value = '';
       document.getElementById('cadModalTit').innerHTML = '<i class="fa-solid fa-file-circle-plus me-2"></i>Lançar Matrícula para Entrega';
       document.getElementById('cadMatId').readOnly = false;
+      document.getElementById('cadDataMat').value = new Date().toISOString().split('T')[0];
     }
     bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCadastro')).show();
   }
@@ -733,11 +775,13 @@
   async function salvarMatriculaComercial(e) {
     if (e) e.preventDefault();
     const matId = document.getElementById('cadMatId').value.trim();
+    const dataMat = document.getElementById('cadDataMat').value;
     const vend = document.getElementById('cadVendedor').value;
     const taxaH = document.getElementById('cadTaxaHouve').value;
     const matH = document.getElementById('cadMatHouve').value;
 
     if (!matId) return EducNotify.erro('Campo obrigatório', 'O campo Nº da Matrícula está vazio. Preencha para continuar.');
+    if (!dataMat) return EducNotify.erro('Data não informada', 'Informe a Data da Matrícula para continuar.');
     if (!vend) return EducNotify.erro('Campo obrigatório', 'Selecione o Vendedor que realizou a venda para continuar.');
     if (!taxaH) return EducNotify.erro('Campo obrigatório', 'Informe se houve Taxa de Matrícula (Sim ou Não).');
     if (taxaH === 'SIM') {
@@ -754,11 +798,18 @@
       return EducNotify.erro('Campanha obrigatória', 'Selecione em qual campanha esta matrícula se enquadra.');
     }
 
+    // ALERTA DE MATRÍCULA RETROATIVA (COMPETÊNCIA DE MÊS ANTERIOR)
+    const comp = obterCompetenciaInfo(dataMat);
+    if (comp.atrasadoMes) {
+      const okRetro = await EducNotify.alertaRetroativa(comp.label);
+      if (!okRetro) return;
+    }
+
     const selCamp = document.getElementById('cadMatCampanha');
     const optCamp = selCamp.options[selCamp.selectedIndex];
     const res = await EducAPI.call({
       action: 'salvar_matricula_comercial', modo_edicao: document.getElementById('cadModoEdicao').value === '1',
-      matricula_id: matId, vendedor_venda: vend, taxa_houve: taxaH,
+      matricula_id: matId, data_matricula: dataMat, vendedor_venda: vend, taxa_houve: taxaH,
       taxa_forma: document.getElementById('cadTaxaForma').value, taxa_valor: document.getElementById('cadTaxaValor').value, taxa_comprovante: document.getElementById('cadTaxaComprovante').value,
       material_houve: matH, material_forma: document.getElementById('cadMatForma').value, material_valor: document.getElementById('cadMatValor').value,
       material_comprovante: document.getElementById('cadMatComprovante').value, material_campanha: selCamp.value,
@@ -807,15 +858,12 @@
   function verDetalhesComercial(matId) {
     const m = MATRICULAS.find(x => String(x.matricula_id) === String(matId));
     if (!m) return;
-    const pvs = POS_VENDAS.filter(p => String(p.matricula_id) === String(matId));
-    const pvHtml = pvs.length ? pvs.map(p => `<div class="p-2 bg-light rounded border mt-1"><strong>${esc(p.status_pv)}</strong> (${fmtDH(p.data_hora_pv)} — ${esc(p.responsavel_atendimento)})<div class="text-muted">${esc(p.ocorrencia_texto)}</div></div>`).join('') : '<span class="text-muted">Nenhum pós-venda registrado ainda.</span>';
     EducNotify.info('Matrícula #' + esc(m.matricula_id), `
       <div class="text-start small">
-        <p class="mb-1"><strong>Vendedor:</strong> ${esc(m.vendedor_venda || '-')}</p>
+        <p class="mb-1"><strong>Data da Matrícula:</strong> ${fmtDataBR(m.data_matricula)} | <strong>Vendedor:</strong> ${esc(m.vendedor_venda || '-')}</p>
         <p class="mb-1"><strong>Taxa:</strong> ${m.taxa_houve === 'SIM' ? formatarFormaPagamento(m.taxa_forma) + ' — R$ ' + esc(m.taxa_valor) : 'Isento'}</p>
         <p class="mb-1"><strong>Material:</strong> ${m.material_houve === 'SIM' ? formatarFormaPagamento(m.material_forma) + ' — R$ ' + esc(m.material_valor) : 'Campanha: ' + esc(m.material_campanha || '-')}</p>
-        ${m.motivo_devolucao_atual ? `<div class="alert alert-danger py-2 mt-2 mb-2"><strong>Motivo devolução:</strong> ${esc(m.motivo_devolucao_atual)}</div>` : ''}
-        <hr class="my-2"><p class="mb-1 fw-bold text-primary">Histórico de Pós-Vendas:</p>${pvHtml}
+        ${m.motivo_devolucao_atual ? `<div class="alert alert-danger py-2 mt-2 mb-0"><strong>Motivo devolução:</strong> ${esc(m.motivo_devolucao_atual)}</div>` : ''}
       </div>`);
   }
 
@@ -874,22 +922,10 @@
   }
 
   function exportarPDFComercial() {
-    const tipo = document.getElementById('relTipo').value;
-    const dIni = document.getElementById('relDataIni').value;
-    const dFim = document.getElementById('relDataFim').value;
-    const fMat = document.getElementById('relMat').value.trim().toLowerCase();
-    const fAlu = document.getElementById('relAluno').value.trim().toLowerCase();
-    const fCol = document.getElementById('relColab').value.trim().toLowerCase();
-    const fSt = document.getElementById('relStatus').value.toLowerCase();
-
-    const noPeriodo = (iso) => {
-      if (!dIni && !dFim) return true;
-      if (!iso) return false;
-      const d = String(iso).split('T')[0];
-      if (dIni && d < dIni) return false;
-      if (dFim && d > dFim) return false;
-      return true;
-    };
+    const tipo = document.getElementById('relTipo').value, dIni = document.getElementById('relDataIni').value, dFim = document.getElementById('relDataFim').value;
+    const fMat = document.getElementById('relMat').value.trim().toLowerCase(), fAlu = document.getElementById('relAluno').value.trim().toLowerCase();
+    const fCol = document.getElementById('relColab').value.trim().toLowerCase(), fSt = document.getElementById('relStatus').value.toLowerCase();
+    const noPeriodo = (iso) => { if (!dIni && !dFim) return true; if (!iso) return false; const d = String(iso).split('T')[0]; return (!dIni || d >= dIni) && (!dFim || d <= dFim); };
 
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ orientation: 'landscape' });
@@ -900,28 +936,17 @@
 
     let head = [], body = [];
     if (tipo === 'COMERCIAL') {
-      head = [['Matrícula', 'Vendedor', 'Taxa', 'Material / Campanha', 'Status', 'Protocolo', 'Data']];
-      body = MATRICULAS.filter(m =>
-        noPeriodo(m.data_entrega || m.data_cadastro) &&
-        (!fMat || String(m.matricula_id).toLowerCase().includes(fMat)) &&
-        (!fAlu || String(m.aluno_nome || '').toLowerCase().includes(fAlu)) &&
-        (!fCol || String(m.vendedor_venda || '').toLowerCase().includes(fCol)) &&
-        (!fSt || String(m.status_atual || '').toLowerCase() === fSt)
-      ).map(m => [
-        '#' + m.matricula_id, m.vendedor_venda || '-',
-        m.taxa_houve === 'SIM' ? `${formatarFormaPagamento(m.taxa_forma)} R$ ${m.taxa_valor}` : 'Isento',
-        m.material_houve === 'SIM' ? `${formatarFormaPagamento(m.material_forma)} R$ ${m.material_valor}` : (m.material_campanha || 'Sem venda'),
-        m.status_atual, m.protocolo_ativo ? m.protocolo_ativo.codigo : '-', fmtDH(m.data_entrega || m.data_cadastro)
-      ]);
+      head = [['Matrícula', 'Comp.', 'Vendedor', 'Taxa', 'Material / Campanha', 'Status', 'Protocolo']];
+      body = MATRICULAS.filter(m => noPeriodo(m.data_entrega || m.data_cadastro) && (!fMat || String(m.matricula_id).toLowerCase().includes(fMat)) && (!fAlu || String(m.aluno_nome || '').toLowerCase().includes(fAlu)) && (!fCol || String(m.vendedor_venda || '').toLowerCase().includes(fCol)) && (!fSt || String(m.status_atual || '').toLowerCase() === fSt))
+        .map(m => ['#' + m.matricula_id, obterCompetenciaInfo(m.data_matricula || m.data_cadastro).label, m.vendedor_venda || '-', m.taxa_houve === 'SIM' ? `${formatarFormaPagamento(m.taxa_forma)} R$ ${m.taxa_valor}` : 'Isento', m.material_houve === 'SIM' ? `${formatarFormaPagamento(m.material_forma)} R$ ${m.material_valor}` : (m.material_campanha || 'Sem venda'), m.status_atual, m.protocolo_ativo ? m.protocolo_ativo.codigo : '-']);
     } else {
-      head = [['Matrícula', 'Aluno', 'Colaborador', 'Data', 'Situação', 'Ocorrência / Divergências']];
-      body = POS_VENDAS.filter(p =>
-        noPeriodo(p.data_hora_pv) &&
-        (!fMat || String(p.matricula_id).toLowerCase().includes(fMat)) &&
-        (!fAlu || String(p.aluno_nome || '').toLowerCase().includes(fAlu)) &&
-        (!fCol || String(p.responsavel_atendimento || '').toLowerCase().includes(fCol)) &&
-        (!fSt || String(p.status_pv || '').toLowerCase().includes(fSt))
-      ).map(p => ['#' + p.matricula_id, p.aluno_nome || '-', p.responsavel_atendimento || '-', fmtDH(p.data_hora_pv), p.status_pv || '-', p.ocorrencia_texto || '-']);
+      head = [['Matrícula', 'Aluno', 'Colaborador', 'Data', 'Situação', 'Divergências']];
+      body = POS_VENDAS.filter(p => noPeriodo(p.data_hora_pv) && (!fMat || String(p.matricula_id).toLowerCase().includes(fMat)) && (!fAlu || String(p.aluno_nome || '').toLowerCase().includes(fAlu)) && (!fCol || String(p.responsavel_atendimento || '').toLowerCase().includes(fCol)) && (!fSt || String(p.status_pv || '').toLowerCase().includes(fSt)))
+        .map(p => {
+          let dTxt = 'Nenhuma divergência';
+          try { const d = JSON.parse(p.divergencias_json || '[]'); if (d.length) dTxt = d.map(x => `${x.label || x.item}: ${x.correto || x.nota}`).join('; '); } catch (e) {}
+          return ['#' + p.matricula_id, p.aluno_nome || '-', p.responsavel_atendimento || '-', fmtDH(p.data_hora_pv), p.status_pv || '-', dTxt];
+        });
     }
 
     if (!body.length) return EducNotify.erro('Sem registros', 'Nenhum registro encontrado com os filtros informados.');
