@@ -56,13 +56,14 @@
   <ul class="nav nav-pills mb-4 gap-2 flex-wrap" id="adminNav">
     <li class="nav-item"><button class="nav-link active" onclick="trocarAbaAdmin('admVisao', this)"><i class="fa-solid fa-chart-pie me-1"></i>Central Master &amp; Alertas</button></li>
     <li class="nav-item"><button class="nav-link" onclick="trocarAbaAdmin('admUsuarios', this)"><i class="fa-solid fa-users-gear me-1"></i>Senhas &amp; Acessos</button></li>
+    <li class="nav-item"><button class="nav-link" onclick="trocarAbaAdmin('admColaboradores', this)"><i class="fa-solid fa-id-badge me-1"></i>Colaboradores (<span id="cntColab">0</span>)</button></li>
     <li class="nav-item"><button class="nav-link" onclick="trocarAbaAdmin('admVendedores', this)"><i class="fa-solid fa-user-tie me-1"></i>Vendedores (<span id="cntVend">0</span>)</button></li>
     <li class="nav-item"><button class="nav-link" onclick="trocarAbaAdmin('admCampanhas', this)"><i class="fa-solid fa-bullhorn me-1"></i>Campanhas (<span id="cntCamp">0</span>)</button></li>
     <li class="nav-item"><button class="nav-link" onclick="trocarAbaAdmin('admDisciplinas', this)"><i class="fa-solid fa-book me-1"></i>Disciplinas (<span id="cntDisc">0</span>)</button></li>
     <li class="nav-item"><button class="nav-link" onclick="trocarAbaAdmin('admPacotes', this)"><i class="fa-solid fa-boxes-stacked me-1"></i>Pacotes (<span id="cntPac">0</span>)</button></li>
   </ul>
 
-  <!-- ABA 1 -->
+  <!-- ABA 1: CENTRAL MASTER -->
   <section id="admVisao" class="adm-tab">
     <div class="row g-3 mb-4" id="kpiRow"></div>
 
@@ -111,18 +112,39 @@
     </div>
   </section>
 
-  <!-- ABA 2 -->
+  <!-- ABA 2: SENHAS E ACESSOS -->
   <section id="admUsuarios" class="adm-tab d-none">
     <div class="card border-0 shadow-sm rounded-3 p-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <div><h5 class="fw-bold mb-0">Gerenciar Senhas e Acessos</h5><small class="text-muted">Sem e-mail. Crie, edite, bloqueie ou libere o acesso de qualquer funcionário.</small></div>
+        <div><h5 class="fw-bold mb-0">Gerenciar Senhas e Acessos</h5><small class="text-muted">Sem e-mail. Crie, edite, bloqueie ou libere o acesso aos painéis.</small></div>
         <button class="btn btn-educ" onclick="abrirModalUsuario()"><i class="fa-solid fa-plus me-1"></i>Novo Acesso</button>
       </div>
       <div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>Nome / Identificação</th><th>Setor</th><th>Status</th><th class="text-end">Ações</th></tr></thead><tbody id="tbodyUsuarios"></tbody></table></div>
     </div>
   </section>
 
-  <!-- ABA 3 -->
+  <!-- ABA 3: COLABORADORES (CÓDIGO + SENHA PARA CONFERÊNCIA E PÓS-VENDA) -->
+  <section id="admColaboradores" class="adm-tab d-none">
+    <div class="card border-0 shadow-sm rounded-3 p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h5 class="fw-bold mb-0">Colaboradores (Rastreabilidade de Conferência e Pós-Venda)</h5>
+          <small class="text-muted">Cada colaborador possui um código (ex: COL-01) e senha individual exigidos antes de conferir contratos ou iniciar o pós-venda.</small>
+        </div>
+        <button class="btn btn-educ" onclick="abrirModalColaborador()"><i class="fa-solid fa-plus me-1"></i>Novo Colaborador</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr><th>Código</th><th>Nome do Colaborador</th><th>Função / Setor</th><th>Status</th><th class="text-end">Ações</th></tr>
+          </thead>
+          <tbody id="tbodyColaboradores"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 4: VENDEDORES -->
   <section id="admVendedores" class="adm-tab d-none">
     <div class="card border-0 shadow-sm rounded-3 p-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
@@ -133,7 +155,7 @@
     </div>
   </section>
 
-  <!-- ABA 4 -->
+  <!-- ABA 5: CAMPANHAS -->
   <section id="admCampanhas" class="adm-tab d-none">
     <div class="card border-0 shadow-sm rounded-3 p-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
@@ -144,7 +166,7 @@
     </div>
   </section>
 
-  <!-- ABA 5 -->
+  <!-- ABA 6: DISCIPLINAS -->
   <section id="admDisciplinas" class="adm-tab d-none">
     <div class="card border-0 shadow-sm rounded-3 p-4">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -155,7 +177,7 @@
     </div>
   </section>
 
-  <!-- ABA 6 -->
+  <!-- ABA 7: PACOTES -->
   <section id="admPacotes" class="adm-tab d-none">
     <div class="card border-0 shadow-sm rounded-3 p-4">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -177,6 +199,19 @@
       <div class="mb-2"><label class="form-label small fw-semibold">Senha de Acesso <span id="usrSenhaHint" class="text-muted"></span></label><input type="text" id="usrSenha" class="form-control" placeholder="Digite a senha individual"></div>
     </div>
     <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-educ">Salvar</button></div>
+  </form>
+</div></div></div>
+
+<div class="modal fade" id="modalColaborador" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header bg-dark text-white"><h5 class="modal-title" id="colabTit">Colaborador</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <form id="formColaborador" onsubmit="salvarColaborador(event); return false;"><input type="hidden" id="colabId">
+    <div class="modal-body">
+      <div class="mb-2"><label class="form-label small fw-semibold">Código de Identificação *</label><input type="text" id="colabCodigo" class="form-control text-uppercase fw-bold" placeholder="Ex: COL-01" required></div>
+      <div class="mb-2"><label class="form-label small fw-semibold">Nome Completo do Colaborador *</label><input type="text" id="colabNome" class="form-control" required></div>
+      <div class="mb-2"><label class="form-label small fw-semibold">Função / Setor</label><input type="text" id="colabFuncao" class="form-control" placeholder="Ex: Secretaria / Pós-Venda"></div>
+      <div class="mb-2"><label class="form-label small fw-semibold">Senha Individual <span id="colabSenhaHint" class="text-muted"></span></label><input type="text" id="colabSenha" class="form-control" placeholder="Senha usada para validar ações"></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-educ">Salvar Colaborador</button></div>
   </form>
 </div></div></div>
 
@@ -368,7 +403,7 @@
     bootstrap.Modal.getOrCreateInstance(document.getElementById('modalTimeline')).show();
   }
 
-  let ADM = { matriculas: [], metricas: {}, usuarios: [], vendedores: [], campanhas: [], disciplinas: [], pacotes: [], pos_vendas: [], aditivos: [], conferencias: [] };
+  let ADM = { matriculas: [], metricas: {}, usuarios: [], colaboradores: [], vendedores: [], campanhas: [], disciplinas: [], pacotes: [], pos_vendas: [], aditivos: [], conferencias: [] };
   let chartStatusInst = null, chartVendInst = null;
   const USER = EducAPI.requireAuth(['ADMIN']);
   if (USER) carregarAdmin();
@@ -386,6 +421,7 @@
     ADM.matriculas = res.matriculas || [];
     ADM.metricas = res.metricas || {};
     ADM.usuarios = res.usuarios || [];
+    ADM.colaboradores = res.colaboradores || [];
     ADM.vendedores = res.vendedores || [];
     ADM.campanhas = res.campanhas || [];
     ADM.disciplinas = res.disciplinas || [];
@@ -394,14 +430,15 @@
     ADM.aditivos = res.aditivos || [];
     ADM.conferencias = res.conferencias || [];
 
+    document.getElementById('cntColab').textContent = ADM.colaboradores.length;
     document.getElementById('cntVend').textContent = ADM.vendedores.length;
     document.getElementById('cntCamp').textContent = ADM.campanhas.length;
     document.getElementById('cntDisc').textContent = ADM.disciplinas.length;
     document.getElementById('cntPac').textContent = ADM.pacotes.length;
 
     renderKPIs(); renderCentralAlertas(); renderGraficos(); renderTabelaGeral();
-    renderResumos(); renderUsuarios(); renderVendedores(); renderCampanhas();
-    renderDisciplinas(); renderPacotes();
+    renderResumos(); renderUsuarios(); renderColaboradores(); renderVendedores();
+    renderCampanhas(); renderDisciplinas(); renderPacotes();
   }
 
   function renderKPIs() {
@@ -531,7 +568,7 @@
     document.getElementById('admListaPV').innerHTML = ADM.pos_vendas.slice(0, 12).map((p, i) => `
       <div class="border-bottom py-2 d-flex justify-content-between align-items-center">
         <div><strong>#${esc(p.matricula_id)} — ${esc(p.aluno_nome)}</strong><div class="text-muted" style="font-size:.75rem;">Por: ${esc(p.responsavel_atendimento)} | ${fmtDH(p.data_hora_pv)}</div></div>
-        <div><span class="badge bg-success me-1">${esc(p.status_pv)}</span><button class="btn btn-sm btn-outline-dark py-0" onclick="verOcorrenciaPV(${i})">Ver</button></div>
+        <div><span class="badge ${String(p.status_pv).includes('pendências') ? 'bg-danger' : 'bg-success'} me-1">${esc(p.status_pv)}</span><button class="btn btn-sm btn-outline-dark py-0" onclick="verOcorrenciaPV(${i})">Ver</button></div>
       </div>`).join('') || '<div class="text-muted">Nenhum pós-venda ainda.</div>';
     document.getElementById('admListaAd').innerHTML = ADM.aditivos.slice(0, 12).map((a, i) => `
       <div class="border-bottom py-2 d-flex justify-content-between align-items-center">
@@ -542,6 +579,7 @@
   function verOcorrenciaPV(i) { const p = ADM.pos_vendas[i]; if (p) EducNotify.info('Pós-Venda #' + esc(p.matricula_id), `<pre class="occ-box text-start">${esc(p.ocorrencia_texto)}</pre>`); }
   function verOcorrenciaAd(i) { const a = ADM.aditivos[i]; if (a) EducNotify.info('Aditivo #' + esc(a.matricula_id), `<pre class="occ-box text-start">${esc(a.ocorrencia_texto)}</pre>`); }
 
+  // ==================== USUÁRIOS ====================
   function renderUsuarios() {
     const labels = { ADMIN: 'Administrativo / Pedagógico', SECRETARIA: 'Secretaria da Escola', COMERCIAL: 'Gerência Comercial' };
     document.getElementById('tbodyUsuarios').innerHTML = ADM.usuarios.map(u => `
@@ -582,6 +620,64 @@
     if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); } else if (res) EducNotify.erro('Erro', res.msg);
   }
 
+  // ==================== COLABORADORES (CÓDIGO + SENHA) ====================
+  function renderColaboradores() {
+    document.getElementById('tbodyColaboradores').innerHTML = ADM.colaboradores.map(c => `
+      <tr>
+        <td><span class="badge bg-dark font-monospace">${esc(c.codigo)}</span></td>
+        <td class="fw-semibold">${esc(c.nome)}</td>
+        <td class="small text-muted">${esc(c.funcao || 'Secretaria / Pós-Venda')}</td>
+        <td>${c.ativo ? '<span class="badge bg-success">Ativo</span>' : '<span class="badge bg-secondary">Inativo</span>'}</td>
+        <td class="text-end text-nowrap">
+          <button class="btn btn-sm btn-outline-primary me-1" onclick="abrirModalColaborador('${esc(c.id)}')">Editar / Senha</button>
+          <button class="btn btn-sm ${c.ativo ? 'btn-outline-warning' : 'btn-outline-success'} me-1" onclick="toggleColaborador('${esc(c.id)}')">${c.ativo ? 'Inativar' : 'Ativar'}</button>
+          <button class="btn btn-sm btn-outline-danger" onclick="excluirColaborador('${esc(c.id)}')"><i class="fa-solid fa-trash"></i></button>
+        </td>
+      </tr>`).join('') || '<tr><td colspan="5" class="text-center text-muted py-3">Nenhum colaborador cadastrado.</td></tr>';
+  }
+  function abrirModalColaborador(id = '') {
+    document.getElementById('formColaborador').reset();
+    document.getElementById('colabId').value = id;
+    if (id) {
+      const c = ADM.colaboradores.find(x => String(x.id) === String(id));
+      document.getElementById('colabTit').textContent = 'Editar Colaborador';
+      document.getElementById('colabCodigo').value = c.codigo;
+      document.getElementById('colabNome').value = c.nome;
+      document.getElementById('colabFuncao').value = c.funcao || '';
+      document.getElementById('colabSenha').required = false;
+      document.getElementById('colabSenhaHint').textContent = '(vazio mantém a atual)';
+    } else {
+      document.getElementById('colabTit').textContent = 'Novo Colaborador';
+      document.getElementById('colabSenha').required = true;
+      document.getElementById('colabSenhaHint').textContent = '(obrigatória)';
+    }
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalColaborador')).show();
+  }
+  async function salvarColaborador(e) {
+    if (e) e.preventDefault();
+    const res = await EducAPI.call({
+      action: 'admin_salvar_colaborador',
+      id: document.getElementById('colabId').value || undefined,
+      codigo: document.getElementById('colabCodigo').value.trim().toUpperCase(),
+      nome: document.getElementById('colabNome').value.trim(),
+      funcao: document.getElementById('colabFuncao').value.trim(),
+      senha: document.getElementById('colabSenha').value.trim()
+    });
+    if (!res) return;
+    if (res.ok) { bootstrap.Modal.getInstance(document.getElementById('modalColaborador')).hide(); EducNotify.toast(res.msg); carregarAdmin(); }
+    else EducNotify.erro('Erro', res.msg);
+  }
+  async function toggleColaborador(id) {
+    const res = await EducAPI.call({ action: 'admin_toggle_colaborador', id });
+    if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
+  }
+  async function excluirColaborador(id) {
+    if (!(await EducNotify.confirmar('Excluir colaborador?', 'Ele não poderá mais validar conferências ou pós-vendas.', 'Excluir', '#dc3545'))) return;
+    const res = await EducAPI.call({ action: 'admin_excluir_colaborador', id });
+    if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
+  }
+
+  // ==================== VENDEDORES ====================
   function renderVendedores() {
     document.getElementById('tbodyVendedores').innerHTML = ADM.vendedores.map(v => `
       <tr>
@@ -611,6 +707,7 @@
     const res = await EducAPI.call({ action: 'admin_excluir_vendedor', id }); if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
   }
 
+  // ==================== CAMPANHAS ====================
   function renderCampanhas() {
     document.getElementById('tbodyCampanhas').innerHTML = ADM.campanhas.map(c => `
       <tr>
@@ -641,6 +738,7 @@
     const res = await EducAPI.call({ action: 'admin_excluir_campanha', id }); if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
   }
 
+  // ==================== DISCIPLINAS & PACOTES ====================
   function renderDisciplinas() {
     const q = document.getElementById('buscaDisc').value.trim().toLowerCase();
     document.getElementById('tbodyDisciplinas').innerHTML = ADM.disciplinas.filter(d => !q || String(d.nome).toLowerCase().includes(q)).map(d => `
