@@ -660,7 +660,7 @@
           <td class="fw-bold">#${esc(p.matricula_id)}<div class="small fw-normal text-dark">${esc(p.aluno_nome)}</div><div class="small text-muted">${esc(p.curso_nome || '-')}</div></td>
           <td class="small"><strong>${esc(p.responsavel_atendimento || '-')}</strong><div class="text-muted">${fmtDH(p.data_hora_pv)}</div></td>
           <td><span class="badge ${temPend ? 'bg-danger' : 'bg-success'}">${esc(p.status_pv || 'Concluído')}</span></td>
-          <td class="small">${divsHtml}<div class="text-muted">${esc(p.ocorrencia_texto || '-')}</div></td>
+          <td class="small">${divsHtml || '<span class="text-success">Nenhuma divergência apontada.</span>'}</td>
         </tr>`;
     }).join('');
   }
