@@ -13,6 +13,8 @@
     .navbar-educ { background: linear-gradient(90deg, #ff6b00 0%, #ff9800 100%); box-shadow: 0 2px 10px rgba(0,0,0,.12); }
     .btn-educ { background-color: #ff6b00 !important; border-color: #ff6b00 !important; color: #ffffff !important; font-weight: 600; }
     .btn-educ:hover { background-color: #e55d00 !important; border-color: #e55d00 !important; color: #ffffff !important; }
+    .nav-pills .nav-link { color: #555; background: #fff; border: 1px solid #e5e5e5; font-weight: 600; }
+    .nav-pills .nav-link.active { background-color: #ff6b00 !important; border-color: #ff6b00 !important; color: #fff !important; }
     .card-kpi { border: none; border-left: 4px solid #ff6b00; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
     .card-kpi.gold { border-left-color: #d4af37; }
     .card-kpi.danger { border-left-color: #dc3545; }
@@ -24,6 +26,7 @@
     .choice-btn { border: 2px solid #dee2e6; background: #fff; color: #444; font-weight: 600; border-radius: 10px; padding: 10px 14px; transition: all .15s; cursor: pointer; }
     .choice-btn.active-sim { border-color: #198754; background: #e9f7ef; color: #146c43; }
     .choice-btn.active-nao { border-color: #ff6b00; background: #fff3e6; color: #b84a00; }
+    .modal-body-scroll { max-height: 68vh; overflow-y: auto; }
     .swal2-popup { border-radius: 16px !important; font-family: 'Segoe UI', system-ui, sans-serif !important; }
   </style>
 </head>
@@ -58,51 +61,104 @@
     <button class="btn btn-sm btn-danger fw-semibold" onclick="filtrarDevolvidas()">Ver devolvidas</button>
   </div>
 
-  <div class="row g-3 mb-4" id="kpiRow"></div>
+  <ul class="nav nav-pills mb-4 gap-2" id="comNav">
+    <li class="nav-item">
+      <button class="nav-link active" id="btnComMat" onclick="trocarAbaComercial('tabMatriculas', this)">
+        <i class="fa-solid fa-file-signature me-1"></i>1. Matrículas &amp; Entregas
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" id="btnComPV" onclick="trocarAbaComercial('tabHistoricoPV', this)">
+        <i class="fa-solid fa-headset me-1"></i>2. Histórico de Pós-Vendas <span id="badgeQtdPV" class="badge bg-dark ms-1">0</span>
+      </button>
+    </li>
+  </ul>
 
-  <div class="card border-0 shadow-sm rounded-3 mb-4">
-    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
-      <div class="d-flex flex-wrap gap-2">
-        <button class="btn btn-educ" onclick="abrirModalCadastro()"><i class="fa-solid fa-plus me-1"></i>Nova Matrícula (Salvar p/ Entrega)</button>
-        <button class="btn btn-outline-secondary" onclick="carregarComercial()" title="Atualizar"><i class="fa-solid fa-rotate"></i></button>
-      </div>
-      <div class="d-flex flex-wrap gap-2">
-        <input type="text" id="filtroBusca" class="form-control form-control-sm" style="width:240px;" placeholder="Buscar matrícula ou vendedor..." oninput="renderTabela()">
-        <select id="filtroStatus" class="form-select form-select-sm" style="width:230px;" onchange="renderTabela()">
-          <option value="">Todos os status</option>
-          <option value="CADASTRADA_COMERCIAL">Cadastrada (Aguard. Gerar Código)</option>
-          <option value="AGUARDANDO_RECEBIMENTO">Código Gerado — Aguard. Secretaria</option>
-          <option value="EM_CONFERENCIA">Em Conferência na Secretaria</option>
-          <option value="DEVOLVIDA_COMERCIAL">Devolvida (Corrigir em 24h)</option>
-          <option value="CORRIGIDA_AGUARDANDO_CONFERENCIA">Corrigida — Reenviada</option>
-          <option value="APROVADA">Aprovada pela Secretaria</option>
-        </select>
+  <!-- ABA 1: MATRÍCULAS E ENTREGAS -->
+  <section id="tabMatriculas" class="com-tab">
+    <div class="row g-3 mb-4" id="kpiRow"></div>
+
+    <div class="card border-0 shadow-sm rounded-3 mb-4">
+      <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-educ" onclick="abrirModalCadastro()"><i class="fa-solid fa-plus me-1"></i>Nova Matrícula (Salvar p/ Entrega)</button>
+          <button class="btn btn-outline-secondary" onclick="carregarComercial()" title="Atualizar"><i class="fa-solid fa-rotate"></i></button>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <input type="text" id="filtroBusca" class="form-control form-control-sm" style="width:240px;" placeholder="Buscar matrícula ou vendedor..." oninput="renderTabela()">
+          <select id="filtroStatus" class="form-select form-select-sm" style="width:250px;" onchange="renderTabela()">
+            <option value="">Todos os status</option>
+            <option value="CADASTRADA_COMERCIAL">Cadastrada (Aguard. Gerar Código)</option>
+            <option value="AGUARDANDO_RECEBIMENTO">Código Gerado — Aguard. Secretaria</option>
+            <option value="EM_CONFERENCIA">Em Conferência na Secretaria</option>
+            <option value="DEVOLVIDA_COMERCIAL">Devolvida (Corrigir em 24h)</option>
+            <option value="PENDENCIA_CORRIGIDA_COMERCIAL">Corrigida (Gerar Código Devolução)</option>
+            <option value="CORRIGIDA_AGUARDANDO_CONFERENCIA">Devolvida à Secretaria — Aguard. Receb.</option>
+            <option value="APROVADA">Aprovada pela Secretaria</option>
+          </select>
+        </div>
       </div>
     </div>
-  </div>
 
-  <div class="card border-0 shadow-sm rounded-3">
-    <div class="table-responsive">
-      <table class="table table-hover align-middle mb-0">
-        <thead class="table-light">
-          <tr>
-            <th>Matrícula / Vendedor</th>
-            <th>Taxa de Matrícula</th>
-            <th>Material Didático / Campanha</th>
-            <th>Status &amp; Prazos</th>
-            <th>Protocolo Ativo</th>
-            <th class="text-end">Ações</th>
-          </tr>
-        </thead>
-        <tbody id="tbodyComercial"></tbody>
-      </table>
+    <div class="card border-0 shadow-sm rounded-3">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Matrícula / Vendedor</th>
+              <th>Taxa de Matrícula</th>
+              <th>Material Didático / Campanha</th>
+              <th>Status &amp; Prazos</th>
+              <th>Protocolo Ativo</th>
+              <th class="text-end">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyComercial"></tbody>
+        </table>
+      </div>
     </div>
-  </div>
+  </section>
+
+  <!-- ABA 2: HISTÓRICO DE PÓS-VENDAS -->
+  <section id="tabHistoricoPV" class="com-tab d-none">
+    <div class="card border-0 shadow-sm rounded-3 mb-3">
+      <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <h6 class="fw-bold mb-0"><i class="fa-solid fa-headset me-2 text-warning"></i>Histórico de Pós-Vendas Realizados</h6>
+          <small class="text-muted">Acompanhe os atendimentos da Secretaria e eventuais divergências sinalizadas.</small>
+        </div>
+        <div class="d-flex gap-2">
+          <input type="text" id="filtroBuscaPV" class="form-control form-control-sm" style="width:240px;" placeholder="Buscar matrícula, aluno ou colaborador..." oninput="renderHistoricoPV()">
+          <select id="filtroSitPV" class="form-select form-select-sm" style="width:200px;" onchange="renderHistoricoPV()">
+            <option value="">Todas as situações</option>
+            <option value="pendências">Com pendências</option>
+            <option value="sem pendências">Sem pendências</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-3">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Matrícula / Aluno</th>
+              <th>Colaborador / Data</th>
+              <th>Situação</th>
+              <th>Resumo das Observações / Divergências</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyHistoricoPV"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 </div>
 
-<!-- MODAL: CADASTRAR / EDITAR MATRÍCULA -->
+<!-- MODAL: CADASTRAR / EDITAR MATRÍCULA (COM BARRA DE ROLAGEM INTERNA) -->
 <div class="modal fade" id="modalCadastro" tabindex="-1">
-  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+  <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header text-white" style="background:#ff6b00;">
         <h5 class="modal-title" id="cadModalTit"><i class="fa-solid fa-file-circle-plus me-2"></i>Lançar Matrícula para Entrega</h5>
@@ -110,7 +166,7 @@
       </div>
       <form id="formCadastro" onsubmit="salvarMatriculaComercial(event); return false;">
         <input type="hidden" id="cadModoEdicao" value="">
-        <div class="modal-body">
+        <div class="modal-body modal-body-scroll">
           <div class="row g-3 mb-3">
             <div class="col-md-5">
               <label class="form-label fw-semibold">Nº da Matrícula *</label>
@@ -213,7 +269,7 @@
 
             <div id="boxMatVendaNao" class="d-none">
               <label class="form-label small fw-semibold">Esta matrícula se enquadra em qual campanha? *</label>
-              <select id="cadMatCampanha" class="form-select" onchange="aoSelecionarCampanha()"></select>
+              <select id="cadMatCampanha" class="form-select"></select>
               <div class="form-text">Campanhas são cadastradas pelo setor Administrativo/Pedagógico.</div>
             </div>
           </div>
@@ -227,20 +283,19 @@
   </div>
 </div>
 
-<!-- MODAL: REGULARIZAR PENDÊNCIAS (SO EXIBE O QUE A SECRETARIA SINALIZOU) -->
+<!-- MODAL: SINALIZAR CORREÇÃO DE PENDÊNCIAS (ETAPA 1 DA DEVOLUÇÃO — SEM GERAR CÓDIGO AINDA) -->
 <div class="modal fade" id="modalCorrigir" tabindex="-1">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header bg-warning text-dark">
-        <h5 class="modal-title fw-bold"><i class="fa-solid fa-wrench me-2"></i>Regularizar Pendências — Matrícula #<span id="corMatTit"></span></h5>
+        <h5 class="modal-title fw-bold"><i class="fa-solid fa-wrench me-2"></i>Corrigir Pendências — Matrícula #<span id="corMatTit"></span></h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
-      <form id="formCorrigir" onsubmit="enviarCorrecaoComercial(event); return false;">
+      <form id="formCorrigir" onsubmit="sinalizarCorrecaoComercial(event); return false;">
         <input type="hidden" id="corMatId">
-        <div class="modal-body">
+        <div class="modal-body modal-body-scroll">
           <div id="corMotivoBox" class="alert alert-danger small mb-3"></div>
 
-          <!-- Só aparece se a Secretaria sinalizou TAXA -->
           <div id="corBlocoTaxa" class="p-3 rounded border bg-light mb-3 d-none">
             <h6 class="fw-bold small text-danger mb-2"><i class="fa-solid fa-money-bill me-1"></i>Ajustar Taxa de Matrícula</h6>
             <div class="row g-2">
@@ -265,7 +320,6 @@
             </div>
           </div>
 
-          <!-- Só aparece se a Secretaria sinalizou MATERIAL -->
           <div id="corBlocoMaterial" class="p-3 rounded border bg-light mb-3 d-none">
             <h6 class="fw-bold small text-danger mb-2"><i class="fa-solid fa-book me-1"></i>Ajustar Material Didático / Campanha</h6>
             <div class="row g-2">
@@ -284,20 +338,29 @@
             </div>
           </div>
 
-          <!-- Checklist dinâmico para documentos físicos/contratuais sinalizados -->
           <div id="corBlocoDocs" class="p-3 rounded border bg-light mb-3 d-none">
-            <h6 class="fw-bold small text-danger mb-2"><i class="fa-solid fa-file-circle-check me-1"></i>Confirme a regularização dos itens sinalizados pela Secretaria:</h6>
+            <h6 class="fw-bold small text-danger mb-2"><i class="fa-solid fa-file-circle-check me-1"></i>Marque os itens regularizados:</h6>
             <div id="corDocsLista" class="d-flex flex-column gap-1"></div>
+          </div>
+
+          <div class="p-3 rounded border border-success bg-white mb-3">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="chkPendenciaCorrigida" required>
+              <label class="form-check-label fw-bold text-success" for="chkPendenciaCorrigida">
+                Pendência corrigida — confirmo que todas as pendências apontadas foram regularizadas
+              </label>
+            </div>
+            <div class="small text-muted mt-1">Ao sinalizar a correção, o código de devolução só será gerado quando você for entregar a documentação fisicamente à Secretaria.</div>
           </div>
 
           <div>
             <label class="form-label small fw-semibold">Observação da correção (opcional)</label>
-            <textarea id="corNota" class="form-control form-control-sm" rows="2" placeholder="Ex: Xerox do RG anexada e valor corrigido no contrato..."></textarea>
+            <textarea id="corNota" class="form-control form-control-sm" rows="2" placeholder="Ex: Xerox anexada e valor corrigido no contrato..."></textarea>
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn btn-educ"><i class="fa-solid fa-key me-1"></i>Reenviar e Gerar Novo Código de Entrega</button>
+          <button type="submit" class="btn btn-educ"><i class="fa-solid fa-paper-plane me-1"></i>Sinalizar Correção à Secretaria</button>
         </div>
       </form>
     </div>
@@ -324,13 +387,27 @@
       Swal.fire({ toast: true, position: 'top-end', icon, title: msg, showConfirmButton: false, timer: 3200, timerProgressBar: true, background: '#ffffff', color: '#262626' });
     },
     info(titulo, texto, icon = 'info') {
-      return Swal.fire({ icon, title: titulo, html: texto, confirmButtonText: 'Entendi', confirmButtonColor: '#ff6b00' });
+      return Swal.fire({ icon, title: titulo, html: texto, confirmButtonText: 'Entendi', confirmButtonColor: '#ff6b00', width: 620 });
     },
     erro(titulo, texto) {
       return Swal.fire({ icon: 'error', title: titulo || 'Atenção', text: texto || '', confirmButtonText: 'Fechar', confirmButtonColor: '#dc3545' });
     },
     async confirmar(titulo, texto, btnOk = 'Confirmar', corOk = '#ff6b00') {
       const r = await Swal.fire({ icon: 'question', title: titulo, html: texto, showCancelButton: true, confirmButtonText: btnOk, cancelButtonText: 'Cancelar', confirmButtonColor: corOk, cancelButtonColor: '#6c757d', reverseButtons: true });
+      return r.isConfirmed;
+    },
+    async alertaObrigatorioCGD() {
+      const r = await Swal.fire({
+        icon: 'warning',
+        title: 'ATENÇÃO! ATUALIZAÇÃO OBRIGATÓRIA NO CGD',
+        html: '<p class="mb-2">Toda correção ou alteração realizada nesta plataforma deverá ser atualizada também no sistema oficial da escola (<strong>CGD</strong>).</p><p class="fw-bold text-danger mb-0">É obrigatório registrar as informações corrigidas no CGD antes de prosseguir.</p>',
+        confirmButtonText: 'CIENTE, AVANÇAR',
+        showCancelButton: true,
+        cancelButtonText: 'Voltar',
+        confirmButtonColor: '#ff6b00',
+        cancelButtonColor: '#6c757d',
+        allowOutsideClick: false
+      });
       return r.isConfirmed;
     }
   };
@@ -352,9 +429,7 @@
     return map[cod] || cod || '-';
   }
 
-  function obterUrlServidor() {
-    return (localStorage.getItem('educ_api_url') || '').trim();
-  }
+  function obterUrlServidor() { return (localStorage.getItem('educ_api_url') || '').trim(); }
 
   const EducAPI = {
     getToken() { return sessionStorage.getItem('educ_token'); },
@@ -367,21 +442,17 @@
       return 'index.html';
     },
     requireAuth(perfisPermitidos) {
-      const token = this.getToken();
-      const user = this.getUser();
+      const token = this.getToken(), user = this.getUser();
       if (!token || !user || !obterUrlServidor()) { window.location.href = 'index.html'; return null; }
       if (perfisPermitidos && !perfisPermitidos.includes(user.perfil)) { window.location.href = this.routeByPerfil(user.perfil); return null; }
       const labels = { ADMIN: 'ADMINISTRATIVO / PEDAGÓGICO', SECRETARIA: 'SECRETARIA DA ESCOLA', COMERCIAL: 'GERÊNCIA COMERCIAL' };
-      const navName = document.getElementById('navUserName');
-      const navPerfil = document.getElementById('navUserPerfil');
-      if (navName) navName.textContent = user.nome;
-      if (navPerfil) navPerfil.textContent = labels[user.perfil] || user.perfil;
+      document.getElementById('navUserName').textContent = user.nome;
+      document.getElementById('navUserPerfil').textContent = labels[user.perfil] || user.perfil;
       return user;
     },
     toggleLoading(show, msg) {
       const el = document.getElementById('loadingOverlay');
-      const txt = document.getElementById('loadingText');
-      if (txt && msg) txt.textContent = msg;
+      if (msg) document.getElementById('loadingText').textContent = msg;
       if (el) el.style.display = show ? 'flex' : 'none';
     },
     async call(payload, loadingMsg) {
@@ -424,7 +495,8 @@
       AGUARDANDO_RECEBIMENTO: ['bg-secondary', 'Aguardando Secretaria'],
       EM_CONFERENCIA: ['bg-info text-dark', 'Em Conferência (24h)'],
       DEVOLVIDA_COMERCIAL: ['bg-danger', 'Devolvida ao Comercial (24h)'],
-      CORRIGIDA_AGUARDANDO_CONFERENCIA: ['bg-primary', 'Corrigida — Reenviada'],
+      PENDENCIA_CORRIGIDA_COMERCIAL: ['bg-warning text-dark', 'Correção Sinalizada (Gerar Código)'],
+      CORRIGIDA_AGUARDANDO_CONFERENCIA: ['bg-primary', 'Devolvida — Aguard. Secretaria'],
       APROVADA: ['bg-success', 'Conferência Aprovada']
     };
     const [cls, txt] = map[st] || ['bg-dark', st || '-'];
@@ -459,17 +531,10 @@
     document.getElementById('tlMat').textContent = matId;
     document.getElementById('tlBody').innerHTML = (res.eventos || []).map(ev => `
       <div class="timeline-item">
-        <div class="d-flex justify-content-between">
-          <strong class="text-dark">${esc(String(ev.acao || '').replace(/_/g, ' '))}</strong>
-          <span class="small text-muted">${fmtDH(ev.data_hora)}</span>
-        </div>
-        <div class="small text-secondary mb-1">
-          <i class="fa-solid fa-user me-1"></i>${esc(ev.usuario_nome)}
-          <span class="badge bg-light text-dark border ms-1">${esc(ev.setor || '')}</span>
-        </div>
+        <div class="d-flex justify-content-between"><strong class="text-dark">${esc(String(ev.acao || '').replace(/_/g, ' '))}</strong><span class="small text-muted">${fmtDH(ev.data_hora)}</span></div>
+        <div class="small text-secondary mb-1"><i class="fa-solid fa-user me-1"></i>${esc(ev.usuario_nome)} <span class="badge bg-light text-dark border ms-1">${esc(ev.setor || '')}</span></div>
         <div class="small bg-light p-2 rounded border">${esc(ev.detalhes)}</div>
-      </div>
-    `).join('') || '<p class="text-muted">Nenhum evento registrado ainda.</p>';
+      </div>`).join('') || '<p class="text-muted">Nenhum evento registrado ainda.</p>';
     bootstrap.Modal.getOrCreateInstance(document.getElementById('modalTimeline')).show();
   }
 
@@ -485,19 +550,26 @@
   const LABELS_PENDENCIAS = {
     taxa: 'Taxa de Matrícula e Comprovante',
     material: 'Material Didático / Campanha',
-    rg_cpf: 'Xerox RG e CPF (Titular e Aluno)',
+    rg_cpf: 'Documento CPF (Titular e Aluno)',
     endereco: 'Comprovante de Endereço (Titular e Aluno)',
     mensalidades: 'Quantidade de Mensalidades e Vencimentos',
     prazo_curso: 'Prazo do Curso e Matriz de Disciplinas'
   };
 
-  let MATRICULAS = [], METRICAS = {}, VENDEDORES = [], CAMPANHAS = [];
+  let MATRICULAS = [], METRICAS = {}, VENDEDORES = [], CAMPANHAS = [], POS_VENDAS = [];
   let COR_ITENS_ATUAIS = [], COR_MAT_ATUAL = null;
   const USER = EducAPI.requireAuth(['COMERCIAL', 'ADMIN']);
 
   if (USER) {
     if (USER.perfil === 'ADMIN') document.getElementById('btnVoltarAdmin').classList.remove('d-none');
     carregarComercial();
+  }
+
+  function trocarAbaComercial(tabId, btn) {
+    document.querySelectorAll('.com-tab').forEach(s => s.classList.add('d-none'));
+    document.getElementById(tabId).classList.remove('d-none');
+    document.querySelectorAll('#comNav .nav-link').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
   }
 
   async function carregarComercial() {
@@ -507,9 +579,12 @@
     METRICAS = res.metricas || {};
     VENDEDORES = (res.vendedores || []).filter(v => v.ativo);
     CAMPANHAS = (res.campanhas || []).filter(c => c.ativo);
+    POS_VENDAS = res.pos_vendas || [];
+    document.getElementById('badgeQtdPV').textContent = POS_VENDAS.length;
     popularSelectsComercial();
     renderKPIs();
     renderTabela();
+    renderHistoricoPV();
   }
 
   function popularSelectsComercial() {
@@ -539,12 +614,16 @@
       </div>`).join('');
   }
 
-  function filtrarDevolvidas() { document.getElementById('filtroStatus').value = 'DEVOLVIDA_COMERCIAL'; renderTabela(); }
+  function filtrarDevolvidas() {
+    trocarAbaComercial('tabMatriculas', document.getElementById('btnComMat'));
+    document.getElementById('filtroStatus').value = 'DEVOLVIDA_COMERCIAL';
+    renderTabela();
+  }
 
   function renderTabela() {
     const q = document.getElementById('filtroBusca').value.trim().toLowerCase();
     const st = document.getElementById('filtroStatus').value;
-    const peso = { DEVOLVIDA_COMERCIAL: 1, CADASTRADA_COMERCIAL: 2, AGUARDANDO_RECEBIMENTO: 3, CORRIGIDA_AGUARDANDO_CONFERENCIA: 3, EM_CONFERENCIA: 4, APROVADA: 5 };
+    const peso = { DEVOLVIDA_COMERCIAL: 1, PENDENCIA_CORRIGIDA_COMERCIAL: 2, CADASTRADA_COMERCIAL: 3, AGUARDANDO_RECEBIMENTO: 4, CORRIGIDA_AGUARDANDO_CONFERENCIA: 4, EM_CONFERENCIA: 5, APROVADA: 6 };
     const lista = MATRICULAS.filter(m => {
       const txt = `${m.matricula_id} ${m.vendedor_venda} ${m.material_campanha}`.toLowerCase();
       return (!q || txt.includes(q)) && (!st || m.status_atual === st);
@@ -559,7 +638,7 @@
         : '<span class="text-muted">Sem taxa (Isento)</span>';
       const matTxt = (m.material_houve === 'SIM' || m.material_comprovante === 'SIM')
         ? `<strong>${formatarFormaPagamento(m.material_forma)}</strong> — R$ ${esc(m.material_valor || '0,00')}<div class="text-muted" style="font-size:.73rem;"><i class="fa-solid fa-paperclip me-1"></i>${esc(m.material_comprovante || 'Comprovante')}</div>`
-        : `<span class="badge bg-warning text-dark">Campanha: ${esc(m.material_campanha || m.material_tipo || 'Sem venda')}</span>${String(m.material_alerta_suporte) === 'true' ? '<div class="text-danger fw-semibold" style="font-size:.72rem;"><i class="fa-solid fa-globe me-1"></i>Cadastrar no suporte do site</div>' : ''}`;
+        : `<span class="badge bg-warning text-dark">Campanha: ${esc(m.material_campanha || m.material_tipo || 'Sem venda')}</span>`;
       const proto = m.protocolo_ativo
         ? `<div class="d-flex align-items-center gap-1"><span class="badge bg-warning text-dark font-monospace">${esc(m.protocolo_ativo.codigo)}</span><button class="btn btn-sm btn-link p-0 text-dark" onclick="copiarTexto('${esc(m.protocolo_ativo.codigo)}', 'Código copiado!')" title="Copiar"><i class="fa-regular fa-copy"></i></button></div><div class="small text-muted" style="font-size:.7rem;">${m.protocolo_ativo.tipo}</div>`
         : '<span class="text-muted small">—</span>';
@@ -572,6 +651,9 @@
       }
       if (m.status_atual === 'DEVOLVIDA_COMERCIAL') {
         btns += `<button class="btn btn-sm btn-warning fw-semibold me-1" onclick="abrirModalCorrigir('${esc(m.matricula_id)}')"><i class="fa-solid fa-wrench me-1"></i>Corrigir</button>`;
+      }
+      if (m.status_atual === 'PENDENCIA_CORRIGIDA_COMERCIAL') {
+        btns += `<button class="btn btn-sm btn-educ me-1" onclick="gerarCodigoDevolucao('${esc(m.matricula_id)}')"><i class="fa-solid fa-key me-1"></i>Gerar Código de Devolução</button>`;
       }
       btns += `<button class="btn btn-sm btn-outline-dark me-1" onclick="verDetalhesComercial('${esc(m.matricula_id)}')"><i class="fa-solid fa-eye"></i></button>`;
       btns += `<button class="btn btn-sm btn-outline-secondary" onclick="abrirTimelineCompartilhada('${esc(m.matricula_id)}')"><i class="fa-solid fa-clock-rotate-left"></i></button>`;
@@ -587,6 +669,43 @@
           <td>${badgeStatus(m.status_atual)}${renderPrazosHtml(m)}</td>
           <td>${proto}</td>
           <td class="text-end text-nowrap">${btns}</td>
+        </tr>`;
+    }).join('');
+  }
+
+  function renderHistoricoPV() {
+    const q = document.getElementById('filtroBuscaPV').value.trim().toLowerCase();
+    const sit = document.getElementById('filtroSitPV').value.toLowerCase();
+    const lista = POS_VENDAS.filter(p => {
+      const txt = `${p.matricula_id} ${p.aluno_nome} ${p.responsavel_atendimento} ${p.ocorrencia_texto}`.toLowerCase();
+      const st = String(p.status_pv || '').toLowerCase();
+      if (q && !txt.includes(q)) return false;
+      if (sit && !st.includes(sit)) return false;
+      return true;
+    });
+
+    const tb = document.getElementById('tbodyHistoricoPV');
+    if (!lista.length) {
+      tb.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">Nenhum pós-venda registrado ainda.</td></tr>';
+      return;
+    }
+
+    tb.innerHTML = lista.map(p => {
+      const temPend = String(p.status_pv || '').toLowerCase().includes('pendências') && !String(p.status_pv || '').toLowerCase().includes('sem');
+      let divsHtml = '';
+      try {
+        const divs = JSON.parse(p.divergencias_json || '[]');
+        if (Array.isArray(divs) && divs.length) {
+          divsHtml = '<ul class="mb-1 ps-3 text-danger small">' + divs.map(d => `<li><strong>${esc(d.label || d.item)}:</strong> ${esc(d.correto || d.nota || '')}</li>`).join('') + '</ul>';
+        }
+      } catch (e) {}
+
+      return `
+        <tr>
+          <td class="fw-bold">#${esc(p.matricula_id)}<div class="small fw-normal text-dark">${esc(p.aluno_nome)}</div><div class="small text-muted">${esc(p.curso_nome || '-')}</div></td>
+          <td class="small"><strong>${esc(p.responsavel_atendimento || '-')}</strong><div class="text-muted">${fmtDH(p.data_hora_pv)}</div></td>
+          <td><span class="badge ${temPend ? 'bg-danger' : 'bg-success'}">${esc(p.status_pv || 'Concluído')}</span></td>
+          <td class="small">${divsHtml}<div class="text-muted">${esc(p.ocorrencia_texto || '-')}</div></td>
         </tr>`;
     }).join('');
   }
@@ -613,7 +732,7 @@
         document.getElementById('cadTaxaComprovante').value = m.taxa_comprovante || '';
         aoMudarFormaTaxa();
       }
-      setMatHouve(m.material_houve === 'SIM' ? 'SIM' : 'NAO', true);
+      setMatHouve(m.material_houve === 'SIM' ? 'SIM' : 'NAO');
       if (m.material_houve === 'SIM') {
         document.getElementById('cadMatForma').value = m.material_forma || '';
         document.getElementById('cadMatValor').value = m.material_valor || '';
@@ -645,17 +764,12 @@
     else if (f === 'DINHEIRO') comp.value = 'Recibo à mão (Dinheiro)';
   }
 
-  function setMatHouve(val, silencioso = false) {
+  function setMatHouve(val) {
     document.getElementById('cadMatHouve').value = val;
     document.getElementById('btnMatSim').className = 'choice-btn flex-fill' + (val === 'SIM' ? ' active-sim' : '');
     document.getElementById('btnMatNao').className = 'choice-btn flex-fill' + (val === 'NAO' ? ' active-nao' : '');
     document.getElementById('boxMatVendaSim').classList.toggle('d-none', val !== 'SIM');
     document.getElementById('boxMatVendaNao').classList.toggle('d-none', val !== 'NAO');
-    if (val === 'NAO' && !silencioso) {
-      const sel = document.getElementById('cadMatCampanha');
-      const optSup = Array.from(sel.options).find(o => o.dataset.suporte === '1');
-      if (optSup) { sel.value = optSup.value; aoSelecionarCampanha(); }
-    }
   }
 
   function aoMudarFormaMat() {
@@ -664,18 +778,6 @@
     if (f === 'PIX') comp.value = 'Comprovante Pix (Impresso/Digital)';
     else if (f === 'CARTAO_CREDITO' || f === 'CARTAO_DEBITO') comp.value = 'Via da Maquininha (Cartão)';
     else if (f === 'DINHEIRO') comp.value = 'Recibo à mão (Dinheiro)';
-  }
-
-  function aoSelecionarCampanha() {
-    const sel = document.getElementById('cadMatCampanha');
-    const opt = sel.options[sel.selectedIndex];
-    if (opt && opt.dataset.suporte === '1') {
-      Swal.fire({
-        icon: 'warning', title: 'ATENÇÃO OBRIGATÓRIA!',
-        html: '<div class="fs-5 fw-bold text-danger mb-2">O vendedor deve cadastrar o material no suporte do site!</div><p class="small text-muted mb-0">Confirme com o vendedor selecionado antes de entregar a matrícula à Secretaria.</p>',
-        confirmButtonText: 'Ciente, vou avisar o vendedor', confirmButtonColor: '#ff6b00', allowOutsideClick: false
-      });
-    }
   }
 
   async function salvarMatriculaComercial(e) {
@@ -717,8 +819,21 @@
     if (!res) return;
     if (!res.ok) return EducNotify.erro('Não foi possível salvar', res.msg);
     bootstrap.Modal.getInstance(document.getElementById('modalCadastro')).hide();
-    EducNotify.toast(res.msg, 'success');
-    carregarComercial();
+    await carregarComercial();
+
+    // ALERTA OBRIGATÓRIO DO SETOR DE MATERIAIS EM AMBOS OS CASOS (SOMENTE AO FINALIZAR)
+    const msgMateriais = matH === 'SIM'
+      ? 'O vendedor deve registrar no <strong>sistema de materiais</strong> que <strong>HOUVE VENDA</strong> de material didático para esta matrícula.'
+      : 'O vendedor deve registrar no <strong>sistema de materiais</strong> que <strong>NÃO HOUVE VENDA</strong> de material didático para esta matrícula.';
+
+    Swal.fire({
+      icon: 'warning',
+      title: 'Matrícula Salva! Atenção ao Setor de Materiais',
+      html: `<p class="mb-2">${msgMateriais}</p><p class="small text-muted mb-0">Quando for entregar o contrato físico à Secretaria, clique em <strong>Gerar Código</strong> na listagem.</p>`,
+      confirmButtonText: 'CIENTE, ENTENDI',
+      confirmButtonColor: '#ff6b00',
+      allowOutsideClick: false
+    });
   }
 
   async function gerarCodigoEntrega(matId) {
@@ -728,6 +843,16 @@
     if (!res) return;
     if (!res.ok) return EducNotify.erro('Erro', res.msg);
     exibirProtocoloBonito('Código de Entrega Gerado!', `Registrado em ${fmtDH(res.data_entrega)}. Informe este código à Secretaria.`, res.codigo);
+    carregarComercial();
+  }
+
+  async function gerarCodigoDevolucao(matId) {
+    const ok = await EducNotify.confirmar('Gerar Código de Devolução?', `Confirme apenas quando a documentação corrigida da matrícula <strong>#${esc(matId)}</strong> estiver sendo efetivamente entregue à Secretaria.`, 'Gerar Código Agora', '#ff6b00');
+    if (!ok) return;
+    const res = await EducAPI.call({ action: 'gerar_codigo_devolucao_comercial', matricula_id: matId }, 'Gerando código de devolução...');
+    if (!res) return;
+    if (!res.ok) return EducNotify.erro('Erro', res.msg);
+    exibirProtocoloBonito('Código de Devolução Gerado!', `Entrega efetiva registrada em ${fmtDH(res.data_devolucao)}. Informe este código à Secretaria para receber.`, res.novo_codigo_entrega);
     carregarComercial();
   }
 
@@ -742,6 +867,11 @@
   function verDetalhesComercial(matId) {
     const m = MATRICULAS.find(x => String(x.matricula_id) === String(matId));
     if (!m) return;
+    const pvs = POS_VENDAS.filter(p => String(p.matricula_id) === String(matId));
+    const pvHtml = pvs.length
+      ? pvs.map(p => `<div class="p-2 bg-light rounded border mt-1"><strong>${esc(p.status_pv)}</strong> (${fmtDH(p.data_hora_pv)} — ${esc(p.responsavel_atendimento)})<div class="text-muted">${esc(p.ocorrencia_texto)}</div></div>`).join('')
+      : '<span class="text-muted">Nenhum pós-venda registrado ainda.</span>';
+
     EducNotify.info('Matrícula #' + esc(m.matricula_id), `
       <div class="text-start small">
         <p class="mb-1"><strong>Vendedor:</strong> ${esc(m.vendedor_venda || '-')}</p>
@@ -750,7 +880,8 @@
         ${m.taxa_houve === 'SIM' ? `<p class="mb-1"><strong>Comprovante Taxa:</strong> ${esc(m.taxa_comprovante)}</p>` : ''}<hr class="my-2">
         <p class="mb-1"><strong>Material Didático:</strong> ${m.material_houve === 'SIM' ? formatarFormaPagamento(m.material_forma) + ' — R$ ' + esc(m.material_valor) : 'Não houve venda'}</p>
         ${m.material_houve === 'SIM' ? `<p class="mb-1"><strong>Comprovante Material:</strong> ${esc(m.material_comprovante)}</p>` : `<p class="mb-1"><strong>Campanha:</strong> ${esc(m.material_campanha || '-')}</p>`}
-        ${m.motivo_devolucao_atual ? `<div class="alert alert-danger py-2 mt-2 mb-0"><strong>Motivo devolução:</strong> ${esc(m.motivo_devolucao_atual)}</div>` : ''}
+        ${m.motivo_devolucao_atual ? `<div class="alert alert-danger py-2 mt-2 mb-2"><strong>Motivo devolução:</strong> ${esc(m.motivo_devolucao_atual)}</div>` : ''}
+        <hr class="my-2"><p class="mb-1 fw-bold text-primary">Histórico de Pós-Vendas:</p>${pvHtml}
       </div>`);
   }
 
@@ -797,16 +928,19 @@
     document.getElementById('corDocsLista').innerHTML = docsOutros.map(k => `
       <div class="form-check">
         <input class="form-check-input cor-doc-chk" type="checkbox" id="chk_cor_${k}" required>
-        <label class="form-check-label small fw-semibold" for="chk_cor_${k}">Regularizei: ${esc(LABELS_PENDENCIAS[k] || k)}</label>
+        <label class="form-check-label small fw-semibold" for="chk_cor_${k}">Pendência corrigida: ${esc(LABELS_PENDENCIAS[k] || k)}</label>
       </div>`).join('');
 
     bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCorrigir')).show();
   }
 
-  async function enviarCorrecaoComercial(e) {
+  async function sinalizarCorrecaoComercial(e) {
     if (e) e.preventDefault();
+    const ciente = await EducNotify.alertaObrigatorioCGD();
+    if (!ciente) return;
+
     const payload = {
-      action: 'corrigir_reenviar',
+      action: 'sinalizar_correcao_comercial',
       matricula_id: document.getElementById('corMatId').value,
       nota_correcao: document.getElementById('corNota').value.trim()
     };
@@ -816,20 +950,17 @@
       payload.taxa_comprovante = document.getElementById('corTaxaComp').value;
     }
     if (COR_ITENS_ATUAIS.includes('material')) {
-      if (COR_MAT_ATUAL && COR_MAT_ATUAL.material_houve === 'SIM') {
-        payload.material_forma = document.getElementById('corMatInfo').value;
-      } else {
-        payload.material_campanha = document.getElementById('corMatInfo').value;
-      }
+      if (COR_MAT_ATUAL && COR_MAT_ATUAL.material_houve === 'SIM') payload.material_forma = document.getElementById('corMatInfo').value;
+      else payload.material_campanha = document.getElementById('corMatInfo').value;
       payload.material_valor = document.getElementById('corMatValor').value;
       payload.material_comprovante = document.getElementById('corMatComp').value;
     }
 
-    const res = await EducAPI.call(payload, 'Reenviando e gerando novo código...');
+    const res = await EducAPI.call(payload, 'Sinalizando correção à Secretaria...');
     if (!res) return;
-    if (!res.ok) return EducNotify.erro('Erro ao reenviar', res.msg);
+    if (!res.ok) return EducNotify.erro('Erro', res.msg);
     bootstrap.Modal.getInstance(document.getElementById('modalCorrigir')).hide();
-    exibirProtocoloBonito('Novo Código de Entrega Gerado!', 'Pendências regularizadas! Informe este novo código à Secretaria para ela receber novamente.', res.novo_codigo_entrega);
+    EducNotify.toast('Correção sinalizada! Gere o código de devolução quando for entregar à Secretaria.', 'success');
     carregarComercial();
   }
 </script>
