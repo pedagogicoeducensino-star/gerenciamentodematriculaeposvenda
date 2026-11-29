@@ -57,6 +57,7 @@
     <li class="nav-item"><button class="nav-link active" onclick="trocarAbaAdmin('admVisao', this)"><i class="fa-solid fa-chart-pie me-1"></i>Central Master &amp; Alertas</button></li>
     <li class="nav-item"><button class="nav-link" onclick="trocarAbaAdmin('admUsuarios', this)"><i class="fa-solid fa-users-gear me-1"></i>Senhas &amp; Acessos</button></li>
     <li class="nav-item"><button class="nav-link" onclick="trocarAbaAdmin('admColaboradores', this)"><i class="fa-solid fa-id-badge me-1"></i>Colaboradores (<span id="cntColab">0</span>)</button></li>
+    <li class="nav-item"><button class="nav-link" onclick="trocarAbaAdmin('admOrientacoes', this)"><i class="fa-solid fa-lightbulb me-1"></i>Orientações Pós-Venda</button></li>
     <li class="nav-item"><button class="nav-link" onclick="trocarAbaAdmin('admVendedores', this)"><i class="fa-solid fa-user-tie me-1"></i>Vendedores (<span id="cntVend">0</span>)</button></li>
     <li class="nav-item"><button class="nav-link" onclick="trocarAbaAdmin('admCampanhas', this)"><i class="fa-solid fa-bullhorn me-1"></i>Campanhas (<span id="cntCamp">0</span>)</button></li>
     <li class="nav-item"><button class="nav-link" onclick="trocarAbaAdmin('admDisciplinas', this)"><i class="fa-solid fa-book me-1"></i>Disciplinas (<span id="cntDisc">0</span>)</button></li>
@@ -85,13 +86,14 @@
         <div class="fw-bold"><i class="fa-solid fa-table-list me-1 text-warning"></i>Todas as Matrículas (Comercial + Secretaria)</div>
         <div class="d-flex flex-wrap gap-2">
           <input type="text" id="filtroBusca" class="form-control form-control-sm" style="width:230px;" placeholder="Buscar matrícula, aluno, vendedor..." oninput="renderTabelaGeral()">
-          <select id="filtroStatus" class="form-select form-select-sm" style="width:220px;" onchange="renderTabelaGeral()">
+          <select id="filtroStatus" class="form-select form-select-sm" style="width:240px;" onchange="renderTabelaGeral()">
             <option value="">Todos os status</option>
             <option value="CADASTRADA_COMERCIAL">Cadastrada (Sem Código)</option>
             <option value="AGUARDANDO_RECEBIMENTO">Aguardando Secretaria</option>
             <option value="EM_CONFERENCIA">Em Conferência (24h)</option>
             <option value="DEVOLVIDA_COMERCIAL">Devolvida ao Comercial</option>
-            <option value="CORRIGIDA_AGUARDANDO_CONFERENCIA">Corrigida — Reenviada</option>
+            <option value="PENDENCIA_CORRIGIDA_COMERCIAL">Corrigida (Aguard. Entrega)</option>
+            <option value="CORRIGIDA_AGUARDANDO_CONFERENCIA">Devolvida — Aguard. Receb.</option>
             <option value="APROVADA">Aprovada</option>
           </select>
         </div>
@@ -123,7 +125,7 @@
     </div>
   </section>
 
-  <!-- ABA 3: COLABORADORES (CÓDIGO + SENHA PARA CONFERÊNCIA E PÓS-VENDA) -->
+  <!-- ABA 3: COLABORADORES -->
   <section id="admColaboradores" class="adm-tab d-none">
     <div class="card border-0 shadow-sm rounded-3 p-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
@@ -144,7 +146,36 @@
     </div>
   </section>
 
-  <!-- ABA 4: VENDEDORES -->
+  <!-- ABA 4: ORIENTAÇÕES DO PÓS-VENDA -->
+  <section id="admOrientacoes" class="adm-tab d-none">
+    <div class="card border-0 shadow-sm rounded-3 p-4">
+      <div class="mb-3">
+        <h5 class="fw-bold mb-1"><i class="fa-solid fa-lightbulb me-2 text-warning"></i>Orientações exibidas para o Colaborador no Pós-Venda</h5>
+        <small class="text-muted">Edite os textos de orientação que aparecem automaticamente em cada etapa do atendimento de pós-venda na Secretaria.</small>
+      </div>
+      <form onsubmit="salvarOrientacoesPV(event); return false;">
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Etapa 1 — Dados do Responsável Financeiro</label>
+          <textarea id="oriEtapa1" class="form-control" rows="2" placeholder="Orientação exibida ao conferir nome, CPF, endereço e telefone do responsável..."></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Etapa 2 — Dados do Aluno</label>
+          <textarea id="oriEtapa2" class="form-control" rows="2" placeholder="Orientação exibida ao conferir nome, CPF, e-mail e telefone do aluno..."></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Etapa 3 — Curso, Horário e Condições Financeiras</label>
+          <textarea id="oriEtapa3" class="form-control" rows="2" placeholder="Orientação exibida ao conferir curso, dia, horário, valor da mensalidade e vencimento..."></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Etapa 4 — Regras Contratuais, Práticas e Canais Oficiais</label>
+          <textarea id="oriEtapa4" class="form-control" rows="3" placeholder="Orientação sobre cláusula de rescisão, agendamento de práticas, reposições, uniforme e Comunidade de Pais..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-educ px-4"><i class="fa-solid fa-floppy-disk me-1"></i>Salvar Orientações do Pós-Venda</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ABA 5: VENDEDORES -->
   <section id="admVendedores" class="adm-tab d-none">
     <div class="card border-0 shadow-sm rounded-3 p-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
@@ -155,18 +186,18 @@
     </div>
   </section>
 
-  <!-- ABA 5: CAMPANHAS -->
+  <!-- ABA 6: CAMPANHAS -->
   <section id="admCampanhas" class="adm-tab d-none">
     <div class="card border-0 shadow-sm rounded-3 p-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <div><h5 class="fw-bold mb-0">Campanhas (Quando não há venda de material)</h5><small class="text-muted">Campanhas marcadas como "Suporte no Site" disparam alerta espontâneo na tela do Comercial.</small></div>
+        <div><h5 class="fw-bold mb-0">Campanhas (Quando não há venda de material)</h5><small class="text-muted">Campanhas ativas aparecem como opção na Gerência Comercial.</small></div>
         <button class="btn btn-educ" onclick="abrirModalCampanha()"><i class="fa-solid fa-plus me-1"></i>Nova Campanha</button>
       </div>
       <div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>Nome da Campanha</th><th>Alerta Suporte Site</th><th>Status</th><th class="text-end">Ações</th></tr></thead><tbody id="tbodyCampanhas"></tbody></table></div>
     </div>
   </section>
 
-  <!-- ABA 6: DISCIPLINAS -->
+  <!-- ABA 7: DISCIPLINAS -->
   <section id="admDisciplinas" class="adm-tab d-none">
     <div class="card border-0 shadow-sm rounded-3 p-4">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -177,7 +208,7 @@
     </div>
   </section>
 
-  <!-- ABA 7: PACOTES -->
+  <!-- ABA 8: PACOTES -->
   <section id="admPacotes" class="adm-tab d-none">
     <div class="card border-0 shadow-sm rounded-3 p-4">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -228,7 +259,7 @@
   <form id="formCampanha" onsubmit="salvarCampanha(event); return false;"><input type="hidden" id="campId">
     <div class="modal-body">
       <div class="mb-3"><label class="form-label small fw-semibold">Nome da Campanha *</label><input type="text" id="campNome" class="form-control" placeholder="Ex: Suporte, Black Friday, Páscoa" required></div>
-      <div class="form-check"><input class="form-check-input" type="checkbox" id="campSuporte"><label class="form-check-label small fw-semibold" for="campSuporte">Disparar alerta espontâneo ("Vendedor deve cadastrar material no suporte do site")</label></div>
+      <div class="form-check"><input class="form-check-input" type="checkbox" id="campSuporte"><label class="form-check-label small fw-semibold" for="campSuporte">Exige cadastro no suporte do site</label></div>
     </div>
     <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-educ">Salvar Campanha</button></div>
   </form>
@@ -290,9 +321,7 @@
     return map[cod] || cod || '-';
   }
 
-  function obterUrlServidor() {
-    return (localStorage.getItem('educ_api_url') || '').trim();
-  }
+  function obterUrlServidor() { return (localStorage.getItem('educ_api_url') || '').trim(); }
 
   const EducAPI = {
     getToken() { return sessionStorage.getItem('educ_token'); },
@@ -305,21 +334,17 @@
       return 'index.html';
     },
     requireAuth(perfisPermitidos) {
-      const token = this.getToken();
-      const user = this.getUser();
+      const token = this.getToken(), user = this.getUser();
       if (!token || !user || !obterUrlServidor()) { window.location.href = 'index.html'; return null; }
       if (perfisPermitidos && !perfisPermitidos.includes(user.perfil)) { window.location.href = this.routeByPerfil(user.perfil); return null; }
       const labels = { ADMIN: 'ADMINISTRATIVO / PEDAGÓGICO', SECRETARIA: 'SECRETARIA DA ESCOLA', COMERCIAL: 'GERÊNCIA COMERCIAL' };
-      const navName = document.getElementById('navUserName');
-      const navPerfil = document.getElementById('navUserPerfil');
-      if (navName) navName.textContent = user.nome;
-      if (navPerfil) navPerfil.textContent = labels[user.perfil] || user.perfil;
+      document.getElementById('navUserName').textContent = user.nome;
+      document.getElementById('navUserPerfil').textContent = labels[user.perfil] || user.perfil;
       return user;
     },
     toggleLoading(show, msg) {
       const el = document.getElementById('loadingOverlay');
-      const txt = document.getElementById('loadingText');
-      if (txt && msg) txt.textContent = msg;
+      if (msg) document.getElementById('loadingText').textContent = msg;
       if (el) el.style.display = show ? 'flex' : 'none';
     },
     async call(payload, loadingMsg) {
@@ -361,7 +386,8 @@
       AGUARDANDO_RECEBIMENTO: ['bg-secondary', 'Aguardando Secretaria'],
       EM_CONFERENCIA: ['bg-info text-dark', 'Em Conferência (24h)'],
       DEVOLVIDA_COMERCIAL: ['bg-danger', 'Devolvida ao Comercial (24h)'],
-      CORRIGIDA_AGUARDANDO_CONFERENCIA: ['bg-primary', 'Corrigida — Reenviada'],
+      PENDENCIA_CORRIGIDA_COMERCIAL: ['bg-warning text-dark', 'Corrigida (Aguard. Entrega)'],
+      CORRIGIDA_AGUARDANDO_CONFERENCIA: ['bg-primary', 'Devolvida — Aguard. Receb.'],
       APROVADA: ['bg-success', 'Conferência Aprovada']
     };
     const [cls, txt] = map[st] || ['bg-dark', st || '-'];
@@ -373,18 +399,13 @@
     let html = '';
     if (m.status_atual === 'EM_CONFERENCIA' && m.prazo_conferencia_24h) {
       const h = Math.round((new Date(m.prazo_conferencia_24h).getTime() - agora) / 3600000);
-      const cls = h < 0 ? 'text-danger fw-bold' : (h <= 4 ? 'text-warning fw-bold' : 'text-muted');
-      html += `<div class="small ${cls}" style="font-size:.74rem;"><i class="fa-regular fa-clock me-1"></i>${h < 0 ? 'Conferência 24h vencida!' : 'Restam ' + h + 'h p/ conferir'}</div>`;
+      html += `<div class="small ${h < 0 ? 'text-danger fw-bold' : 'text-muted'}" style="font-size:.74rem;"><i class="fa-regular fa-clock me-1"></i>${h < 0 ? 'Conferência 24h vencida!' : 'Restam ' + h + 'h p/ conferir'}</div>`;
     }
     if (m.status_atual === 'DEVOLVIDA_COMERCIAL' && m.prazo_correcao_24h) {
       const h = Math.round((new Date(m.prazo_correcao_24h).getTime() - agora) / 3600000);
-      const cls = h < 0 ? 'text-danger fw-bold' : (h <= 4 ? 'text-warning fw-bold' : 'text-muted');
-      html += `<div class="small ${cls}" style="font-size:.74rem;"><i class="fa-solid fa-hourglass-half me-1"></i>${h < 0 ? 'Prazo 24h Comercial vencido!' : 'Comercial: restam ' + h + 'h'}</div>`;
+      html += `<div class="small ${h < 0 ? 'text-danger fw-bold' : 'text-muted'}" style="font-size:.74rem;"><i class="fa-solid fa-hourglass-half me-1"></i>${h < 0 ? 'Prazo 24h Comercial vencido!' : 'Comercial: restam ' + h + 'h'}</div>`;
     }
-    if (m.sla_pos_venda_limite && (!m.pos_venda_status || m.pos_venda_status === 'NAO_INICIADO')) {
-      const venc = new Date(m.sla_pos_venda_limite).getTime() < agora;
-      html += `<div class="small ${venc ? 'text-danger fw-bold' : 'text-muted'}" style="font-size:.72rem;">Pós-venda (24h úteis): ${fmtDH(m.sla_pos_venda_limite)}</div>`;
-    } else if (m.pos_venda_status && m.pos_venda_status !== 'NAO_INICIADO') {
+    if (m.pos_venda_status && m.pos_venda_status !== 'NAO_INICIADO') {
       html += `<div class="small text-success fw-semibold" style="font-size:.72rem;"><i class="fa-solid fa-check-double me-1"></i>Pós-venda: ${esc(m.pos_venda_status)}</div>`;
     }
     return html;
@@ -403,7 +424,7 @@
     bootstrap.Modal.getOrCreateInstance(document.getElementById('modalTimeline')).show();
   }
 
-  let ADM = { matriculas: [], metricas: {}, usuarios: [], colaboradores: [], vendedores: [], campanhas: [], disciplinas: [], pacotes: [], pos_vendas: [], aditivos: [], conferencias: [] };
+  let ADM = { matriculas: [], metricas: {}, usuarios: [], colaboradores: [], orientacoes_pv: {}, vendedores: [], campanhas: [], disciplinas: [], pacotes: [], pos_vendas: [], aditivos: [], conferencias: [] };
   let chartStatusInst = null, chartVendInst = null;
   const USER = EducAPI.requireAuth(['ADMIN']);
   if (USER) carregarAdmin();
@@ -422,6 +443,7 @@
     ADM.metricas = res.metricas || {};
     ADM.usuarios = res.usuarios || [];
     ADM.colaboradores = res.colaboradores || [];
+    ADM.orientacoes_pv = res.orientacoes_pv || {};
     ADM.vendedores = res.vendedores || [];
     ADM.campanhas = res.campanhas || [];
     ADM.disciplinas = res.disciplinas || [];
@@ -437,8 +459,31 @@
     document.getElementById('cntPac').textContent = ADM.pacotes.length;
 
     renderKPIs(); renderCentralAlertas(); renderGraficos(); renderTabelaGeral();
-    renderResumos(); renderUsuarios(); renderColaboradores(); renderVendedores();
-    renderCampanhas(); renderDisciplinas(); renderPacotes();
+    renderResumos(); renderUsuarios(); renderColaboradores(); renderOrientacoesPV();
+    renderVendedores(); renderCampanhas(); renderDisciplinas(); renderPacotes();
+  }
+
+  function renderOrientacoesPV() {
+    const o = ADM.orientacoes_pv || {};
+    document.getElementById('oriEtapa1').value = o.etapa1 || 'Confirme pausadamente cada dado diretamente com o responsável financeiro. Caso algum dado esteja incorreto, marque "Não confere" e informe o dado exato para atualização no CGD.';
+    document.getElementById('oriEtapa2').value = o.etapa2 || 'Valide os dados cadastrais do aluno. Confirme se o e-mail e o telefone estão atualizados para recebimento de avisos pedagógicos.';
+    document.getElementById('oriEtapa3').value = o.etapa3 || 'Confirme o curso contratado, dia da semana, horário da turma, valor da mensalidade e dia de vencimento acordados no contrato.';
+    document.getElementById('oriEtapa4').value = o.etapa4 || 'Reforce as regras de rescisão contratual, agendamento prévio de aulas práticas, justificativa de faltas para reposição, uso do uniforme completo e entrada na Comunidade de Pais.';
+  }
+
+  async function salvarOrientacoesPV(e) {
+    if (e) e.preventDefault();
+    const res = await EducAPI.call({
+      action: 'admin_salvar_orientacoes_pv',
+      orientacoes: {
+        etapa1: document.getElementById('oriEtapa1').value.trim(),
+        etapa2: document.getElementById('oriEtapa2').value.trim(),
+        etapa3: document.getElementById('oriEtapa3').value.trim(),
+        etapa4: document.getElementById('oriEtapa4').value.trim()
+      }
+    }, 'Salvando orientações...');
+    if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
+    else if (res) EducNotify.erro('Erro', res.msg);
   }
 
   function renderKPIs() {
@@ -472,7 +517,7 @@
         if (h <= 12) alertas.push({ mat: m.matricula_id, ts: lim, critico: h <= 4, tipo: 'PÓS-VENDA (24h ÚTEIS)', msg: h < 0 ? `Pós-venda em atraso há ${Math.abs(h)}h!` : `Pós-venda vence em ${h}h (${fmtDH(m.sla_pos_venda_limite)}).` });
       }
       if (m.status_atual === 'CADASTRADA_COMERCIAL') {
-        alertas.push({ mat: m.matricula_id, ts: refData, critico: false, tipo: 'AGUARDANDO GERAR CÓDIGO', msg: `Cadastrada em ${fmtDH(m.data_cadastro || m.atualizado_em)} (Vendedor: ${m.vendedor_venda || '-'}). Comercial ainda não gerou código de entrega.` });
+        alertas.push({ mat: m.matricula_id, ts: refData, critico: false, tipo: 'AGUARDANDO GERAR CÓDIGO', msg: `Cadastrada em ${fmtDH(m.data_cadastro || m.atualizado_em)} (Vendedor: ${m.vendedor_venda || '-'}).` });
       }
     });
     alertas.sort((a, b) => a.ts - b.ts);
@@ -568,7 +613,7 @@
     document.getElementById('admListaPV').innerHTML = ADM.pos_vendas.slice(0, 12).map((p, i) => `
       <div class="border-bottom py-2 d-flex justify-content-between align-items-center">
         <div><strong>#${esc(p.matricula_id)} — ${esc(p.aluno_nome)}</strong><div class="text-muted" style="font-size:.75rem;">Por: ${esc(p.responsavel_atendimento)} | ${fmtDH(p.data_hora_pv)}</div></div>
-        <div><span class="badge ${String(p.status_pv).includes('pendências') ? 'bg-danger' : 'bg-success'} me-1">${esc(p.status_pv)}</span><button class="btn btn-sm btn-outline-dark py-0" onclick="verOcorrenciaPV(${i})">Ver</button></div>
+        <div><span class="badge ${String(p.status_pv).includes('com pendências') ? 'bg-danger' : 'bg-success'} me-1">${esc(p.status_pv)}</span><button class="btn btn-sm btn-outline-dark py-0" onclick="verOcorrenciaPV(${i})">Ver</button></div>
       </div>`).join('') || '<div class="text-muted">Nenhum pós-venda ainda.</div>';
     document.getElementById('admListaAd').innerHTML = ADM.aditivos.slice(0, 12).map((a, i) => `
       <div class="border-bottom py-2 d-flex justify-content-between align-items-center">
@@ -620,7 +665,7 @@
     if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); } else if (res) EducNotify.erro('Erro', res.msg);
   }
 
-  // ==================== COLABORADORES (CÓDIGO + SENHA) ====================
+  // ==================== COLABORADORES ====================
   function renderColaboradores() {
     document.getElementById('tbodyColaboradores').innerHTML = ADM.colaboradores.map(c => `
       <tr>
@@ -667,17 +712,14 @@
     if (res.ok) { bootstrap.Modal.getInstance(document.getElementById('modalColaborador')).hide(); EducNotify.toast(res.msg); carregarAdmin(); }
     else EducNotify.erro('Erro', res.msg);
   }
-  async function toggleColaborador(id) {
-    const res = await EducAPI.call({ action: 'admin_toggle_colaborador', id });
-    if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
-  }
+  async function toggleColaborador(id) { const res = await EducAPI.call({ action: 'admin_toggle_colaborador', id }); if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); } }
   async function excluirColaborador(id) {
     if (!(await EducNotify.confirmar('Excluir colaborador?', 'Ele não poderá mais validar conferências ou pós-vendas.', 'Excluir', '#dc3545'))) return;
     const res = await EducAPI.call({ action: 'admin_excluir_colaborador', id });
     if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
   }
 
-  // ==================== VENDEDORES ====================
+  // ==================== VENDEDORES, CAMPANHAS, DISCIPLINAS, PACOTES ====================
   function renderVendedores() {
     document.getElementById('tbodyVendedores').innerHTML = ADM.vendedores.map(v => `
       <tr>
@@ -707,12 +749,11 @@
     const res = await EducAPI.call({ action: 'admin_excluir_vendedor', id }); if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
   }
 
-  // ==================== CAMPANHAS ====================
   function renderCampanhas() {
     document.getElementById('tbodyCampanhas').innerHTML = ADM.campanhas.map(c => `
       <tr>
         <td class="fw-semibold">${esc(c.nome)}</td>
-        <td>${c.exige_suporte_site ? '<span class="badge bg-warning text-dark">Sim — Salta Alerta Suporte</span>' : '<span class="badge bg-light text-dark border">Não</span>'}</td>
+        <td>${c.exige_suporte_site ? '<span class="badge bg-warning text-dark">Sim</span>' : '<span class="badge bg-light text-dark border">Não</span>'}</td>
         <td>${c.ativo ? '<span class="badge bg-success">Ativa</span>' : '<span class="badge bg-secondary">Inativa</span>'}</td>
         <td class="text-end text-nowrap">
           <button class="btn btn-sm btn-outline-primary me-1" onclick="abrirModalCampanha('${esc(c.id)}')">Editar</button>
@@ -738,7 +779,6 @@
     const res = await EducAPI.call({ action: 'admin_excluir_campanha', id }); if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
   }
 
-  // ==================== DISCIPLINAS & PACOTES ====================
   function renderDisciplinas() {
     const q = document.getElementById('buscaDisc').value.trim().toLowerCase();
     document.getElementById('tbodyDisciplinas').innerHTML = ADM.disciplinas.filter(d => !q || String(d.nome).toLowerCase().includes(q)).map(d => `
