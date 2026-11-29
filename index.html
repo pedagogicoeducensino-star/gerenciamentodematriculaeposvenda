@@ -19,7 +19,7 @@
 <div id="loadingOverlay" style="display:none;position:fixed;inset:0;background:rgba(255,253,245,.88);z-index:9999;align-items:center;justify-content:center;">
   <div style="text-align:center;">
     <div class="spinner-border" style="color:#ff6b00;width:3rem;height:3rem;" role="status"></div>
-    <p class="mt-2 fw-semibold text-secondary" id="loadingText">Sincronizando com a Educ...</p>
+    <p class="mt-2 fw-semibold text-secondary" id="loadingText">Entrando...</p>
   </div>
 </div>
 
@@ -35,12 +35,12 @@
         <div class="card-body p-4 bg-white">
           <form id="formLogin" onsubmit="fazerLogin(event); return false;">
             <div class="mb-3">
-              <label class="form-label fw-semibold">Senha de Acesso Individual</label>
+              <label class="form-label fw-semibold">Senha de Acesso</label>
               <div class="input-group">
                 <span class="input-group-text bg-light"><i class="fa-solid fa-lock text-secondary"></i></span>
                 <input type="password" id="loginSenha" class="form-control form-control-lg" placeholder="Digite sua senha" required autofocus>
               </div>
-              <div class="form-text">Sem e-mail. O sistema direciona automaticamente para o seu setor.</div>
+              <div class="form-text">Digite sua Senha. O sistema direciona automaticamente para o seu setor.</div>
             </div>
             <button type="submit" class="btn btn-educ w-100 py-2 fs-6">
               <i class="fa-solid fa-right-to-bracket me-2"></i>Entrar
