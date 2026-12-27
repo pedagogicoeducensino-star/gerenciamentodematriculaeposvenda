@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administrativo / Pedagógico | Educ</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --educ-orange: #ff6b00;
+      --educ-orange-hover: #e05600;
+      --educ-orange-soft: #fff3eb;
+      --educ-gold: #d4af37;
+      --educ-gold-soft: #fbf6e6;
+      --educ-bg: #f4f6f9;
+      --educ-surface: #ffffff;
+      --educ-border: #e7ebf0;
+      --educ-dark: #1f2937;
+      --educ-muted: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background: radial-gradient(circle at top right, #fff8f1 0%, var(--educ-bg) 38%, #edf1f6 100%);
+      color: var(--educ-dark);
+      font-family: 'Jost', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    /* TOP NAVBAR MODERNA */
+    .navbar-educ {
+      background: #ffffff;
+      border-bottom: 1px solid var(--educ-border);
+      border-top: 4px solid var(--educ-orange);
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+      padding: 10px 0;
+      position: sticky;
+      top: 0;
+      z-index: 1020;
+    }
+    .brand-logo-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid #f5dec6;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      box-shadow: 0 4px 12px rgba(255, 107, 0, 0.12);
+      flex-shrink: 0;
+    }
+    .brand-logo-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .brand-title { font-weight: 700; font-size: 1.08rem; color: var(--educ-dark); line-height: 1.15; }
+    .brand-sub { font-size: 0.76rem; color: var(--educ-muted); }
+
+    .user-chip {
+      background: #f8fafc;
+      border: 1px solid var(--educ-border);
+      border-radius: 12px;
+      padding: 5px 12px;
+      text-align: right;
+      line-height: 1.15;
+    }
+    .btn-nav-switch {
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #334155;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .btn-nav-switch:hover {
+      background: var(--educ-orange-soft);
+      border-color: #fdba74;
+      color: var(--educ-orange-hover);
+    }
+    .btn-sair-nav {
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 6px 13px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #b91c1c;
+      transition: all 0.2s ease;
+    }
+    .btn-sair-nav:hover {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #fff;
+    }
+
+    /* BOTÕES & ABAS */
+    .btn-educ {
+      background: linear-gradient(135deg, #ff7e1a 0%, #e05600 100%) !important;
+      border: none !important;
+      color: #ffffff !important;
+      font-weight: 600;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(255, 107, 0, 0.22);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .btn-educ:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 7px 16px rgba(255, 107, 0, 0.30);
+      color: #ffffff !important;
+    }
+
+    .nav-pills {
+      background: #ffffff;
+      padding: 8px;
+      border-radius: 16px;
+      border: 1px solid var(--educ-border);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .nav-pills .nav-link {
+      color: #475569;
+      background: transparent;
+      border: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-radius: 11px;
+      padding: 9px 16px;
+      transition: all 0.2s ease;
+    }
+    .nav-pills .nav-link:hover {
+      background: var(--educ-orange-soft);
+      color: var(--educ-orange-hover);
+    }
+    .nav-pills .nav-link.active {
+      background: linear-gradient(135deg, #ff7e1a 0%, #e05600 100%) !important;
+      color: #ffffff !important;
+      box-shadow: 0 6px 14px rgba(255, 107, 0, 0.25);
+    }
+    .sub-tabs {
+      background: transparent;
+      padding: 0;
+      border: none;
+      box-shadow: none;
+    }
+    .sub-tabs .nav-link {
+      background: #ffffff;
+      border: 1px solid var(--educ-border);
+      border-radius: 11px;
+      font-size: 0.86rem;
+      padding: 8px 14px;
+    }
+    .sub-tabs .nav-link.active {
+      background: #1e293b !important;
+      border-color: #1e293b !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(30, 41, 59, 0.2);
+    }
+
+    /* CARDS & KPIS */
+    .card {
+      border: 1px solid var(--educ-border) !important;
+      border-radius: 16px !important;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04) !important;
+    }
+    .card-header {
+      border-bottom: 1px solid var(--educ-border);
+      border-radius: 16px 16px 0 0 !important;
+    }
+    .card-kpi {
+      background: #ffffff;
+      border: 1px solid var(--educ-border) !important;
+      border-left: 5px solid var(--educ-orange) !important;
+      border-radius: 16px !important;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04) !important;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-kpi:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.07) !important;
+    }
+    .card-kpi.gold { border-left-color: var(--educ-gold) !important; }
+    .card-kpi.danger { border-left-color: #dc2626 !important; }
+    .card-kpi.success { border-left-color: #059669 !important; }
+    .card-kpi.info { border-left-color: #0284c7 !important; }
+
+    /* TABELAS */
+    .table { margin-bottom: 0; }
+    .table thead th {
+      background: #f8fafc;
+      color: #475569;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      border-bottom: 1px solid var(--educ-border);
+      padding: 12px 14px;
+    }
+    .table tbody td {
+      padding: 12px 14px;
+      border-color: #f1f5f9;
+      vertical-align: middle;
+    }
+    .table-hover tbody tr:hover { background-color: #fffaf5; }
+
+    /* FORMULÁRIOS E MODAIS */
+    .form-control, .form-select {
+      border-radius: 10px;
+      border-color: #dbe2ea;
+      font-size: 0.9rem;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--educ-orange);
+      box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.13);
+    }
+    .modal-content {
+      border: none;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+    }
+    .modal-header { padding: 16px 22px; }
+    .modal-body { padding: 20px 22px; }
+    .modal-footer { padding: 14px 22px; background: #f8fafc; border-top: 1px solid var(--educ-border); }
+
+    /* COMPONENTES ESPECÍFICOS */
+    .timeline-item { border-left: 3px solid var(--educ-orange); padding-left: 16px; padding-bottom: 16px; position: relative; }
+    .timeline-item::before { content: ''; width: 12px; height: 12px; background: var(--educ-gold); border: 2px solid var(--educ-orange); border-radius: 50%; position: absolute; left: -7.5px; top: 4px; }
+    .alerta-prio-item { border-left: 4px solid #dc2626; background: #ffffff; border-radius: 12px; padding: 12px 16px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05); border: 1px solid #fee2e2; border-left-width: 4px; }
+    .alerta-prio-item.aviso { border-color: #fde68a; border-left-color: #f59e0b; }
+    pre.occ-box { white-space: pre-wrap; font-family: 'Jost', sans-serif; font-size: 0.86rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; max-height: 280px; overflow-y: auto; line-height: 1.45; }
+    .swal2-popup { border-radius: 18px !important; font-family: 'Jost', sans-serif !important; }
+    #loadingOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(244, 246, 249, 0.84);
+      backdrop-filter: blur(3px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+    }
+    .page-wrap { max-width: 1440px; margin: 0 auto; }
+    .callout-info-educ {
+      background: linear-gradient(135deg, #fff9f2 0%, #fffdf7 100%);
+      border: 1px solid #fed7aa;
+      border-left: 5px solid var(--educ-orange);
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 0.88rem;
+    }
+</style>
+</head>
+<body>
+<div id="loadingOverlay">
+  <div class="text-center bg-white p-4 rounded-4 shadow-sm border">
+    <div class="spinner-border" style="color:var(--educ-orange);width:2.8rem;height:2.8rem;" role="status"></div>
+    <p class="mt-3 mb-0 fw-semibold text-secondary" id="loadingText">Sincronizando...</p>
+  </div>
+</div>
+
+<nav class="navbar navbar-expand-lg navbar-educ">
+  <div class="container-fluid page-wrap px-3 px-md-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="d-flex align-items-center gap-3">
+      <div class="brand-logo-box"><img src="data:image/png;base64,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" alt="Educ"></div>
+      <div>
+        <div class="brand-title"><i class="fa-solid fa-crown me-1 text-warning"></i>Administrativo / Pedagógico</div>
+        <div class="brand-sub">Painel Master • Matrículas, Pós-Venda &amp; Aditivos</div>
+      </div>
+    </div>
+    <div class="d-flex align-items-center flex-wrap gap-2">
+      <a href="secretaria.html" class="btn-nav-switch"><i class="fa-solid fa-school me-1 text-warning"></i>Secretaria</a>
+      <a href="comercial.html" class="btn-nav-switch"><i class="fa-solid fa-briefcase me-1 text-warning"></i>Comercial</a>
+      <div class="user-chip d-none d-sm-block">
+        <div id="navUserName" class="fw-bold small text-dark"></div>
+        <span id="navUserPerfil" class="badge bg-dark" style="font-size:.66rem;"></span>
+      </div>
+      <button class="btn-sair-nav" onclick="EducAPI.logout()"><i class="fa-solid fa-power-off me-1"></i>Sair</button>
+    </div>
+  </div>
+</nav>
+
+<div class="container-fluid page-wrap px-3 px-md-4 py-4">
+  <ul class="nav nav-pills mb-4 gap-2 flex-wrap" id="adminNav">
+    <li class="nav-item"><button class="nav-link active" onclick="trocarAbaAdmin('admVisao', this)"><i class="fa-solid fa-chart-pie me-1"></i>Central Master &amp; Relatórios</button></li>
+    <li class="nav-item"><button class="nav-link" onclick="trocarAbaAdmin('admAcessos', this)"><i class="fa-solid fa-key me-1"></i>Senhas &amp; Acessos</button></li>
+    <li class="nav-item"><button class="nav-link" onclick="trocarAbaAdmin('admOrientacoes', this)"><i class="fa-solid fa-lightbulb me-1"></i>Orientações Pós-Venda</button></li>
+    <li class="nav-item"><button class="nav-link" onclick="trocarAbaAdmin('admCampanhas', this)"><i class="fa-solid fa-bullhorn me-1"></i>Campanhas (<span id="cntCamp">0</span>)</button></li>
+    <li class="nav-item"><button class="nav-link" onclick="trocarAbaAdmin('admDisciplinas', this)"><i class="fa-solid fa-book me-1"></i>Disciplinas (<span id="cntDisc">0</span>)</button></li>
+    <li class="nav-item"><button class="nav-link" onclick="trocarAbaAdmin('admPacotes', this)"><i class="fa-solid fa-boxes-stacked me-1"></i>Pacotes (<span id="cntPac">0</span>)</button></li>
+  </ul>
+
+  <!-- ABA 1: CENTRAL MASTER & RELATÓRIOS -->
+  <section id="admVisao" class="adm-tab">
+    <div class="row g-3 mb-4" id="kpiRow"></div>
+
+    <div class="card mb-4">
+      <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3 px-4">
+        <div class="fw-bold text-danger"><i class="fa-solid fa-bell me-2"></i>Central de Alertas e Prazos (Mais Antigos → Mais Recentes)</div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-danger fw-semibold rounded-3" onclick="abrirModalRelatorioAdmin()"><i class="fa-solid fa-file-pdf me-1"></i>Gerar Relatório em PDF</button>
+          <button class="btn btn-sm btn-outline-secondary rounded-3" onclick="carregarAdmin()"><i class="fa-solid fa-rotate me-1"></i>Atualizar</button>
+        </div>
+      </div>
+      <div class="card-body bg-light p-3" id="centralAlertasBox"></div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-lg-5"><div class="card p-4 h-100"><h6 class="fw-bold mb-3"><i class="fa-solid fa-chart-pie me-2 text-warning"></i>Distribuição das Matrículas por Status</h6><div style="height:245px;position:relative;"><canvas id="chartStatus"></canvas></div></div></div>
+      <div class="col-lg-7"><div class="card p-4 h-100"><h6 class="fw-bold mb-3"><i class="fa-solid fa-chart-column me-2 text-warning"></i>Desempenho por Vendedor (Qtd. Matrículas)</h6><div style="height:245px;position:relative;"><canvas id="chartVendedores"></canvas></div></div></div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2 px-4 py-3 border-bottom">
+        <div class="fw-bold"><i class="fa-solid fa-table-list me-2 text-warning"></i>Todas as Matrículas (Comercial + Secretaria)</div>
+        <div class="d-flex flex-wrap gap-2">
+          <input type="text" id="filtroBusca" class="form-control form-control-sm" style="width:240px;" placeholder="Buscar matrícula, aluno, vendedor..." oninput="renderTabelaGeral()">
+          <select id="filtroStatus" class="form-select form-select-sm" style="width:245px;" onchange="renderTabelaGeral()">
+            <option value="">Todos os status</option>
+            <option value="CADASTRADA_COMERCIAL">Cadastrada (Sem Código)</option>
+            <option value="AGUARDANDO_RECEBIMENTO">Aguardando Secretaria</option>
+            <option value="EM_CONFERENCIA">Em Conferência (24h)</option>
+            <option value="DEVOLVIDA_COMERCIAL">Devolvida ao Comercial</option>
+            <option value="PENDENCIA_CORRIGIDA_COMERCIAL">Corrigida (Aguard. Entrega)</option>
+            <option value="CORRIGIDA_AGUARDANDO_CONFERENCIA">Devolvida — Aguard. Receb.</option>
+            <option value="APROVADA">Aprovada</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr><th>Matrícula / Vendedor</th><th>Aluno / Curso</th><th>Financeiro (Taxa &amp; Material)</th><th>Status &amp; Prazos</th><th class="text-end">Demonstrativo</th></tr>
+          </thead>
+          <tbody id="tbodyGeral"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6"><div class="card p-4 h-100"><h6 class="fw-bold mb-3"><i class="fa-solid fa-headset me-2 text-success"></i>Últimos Pós-Vendas Realizados</h6><div id="admListaPV" class="small" style="max-height:270px;overflow-y:auto;"></div></div></div>
+      <div class="col-md-6"><div class="card p-4 h-100"><h6 class="fw-bold mb-3"><i class="fa-solid fa-calculator me-2 text-warning"></i>Últimos Aditivos Calculados</h6><div id="admListaAd" class="small" style="max-height:270px;overflow-y:auto;"></div></div></div>
+    </div>
+  </section>
+
+  <!-- ABA 2: SENHAS & ACESSOS (ORGANIZADA POR PRIORIDADE: PAINÉIS PRIMEIRO!) -->
+  <section id="admAcessos" class="adm-tab d-none">
+    <div class="callout-info-educ mb-4">
+      <div class="fw-bold text-dark mb-1"><i class="fa-solid fa-circle-info me-2 text-warning"></i>Como funcionam as senhas deste sistema (sem confusão):</div>
+      <div class="small text-secondary">
+        <strong>1. Senhas de Login dos Painéis (Bloco 1 abaixo):</strong> são as senhas digitadas na <strong>tela inicial</strong> para entrar no painel Administrativo, Secretaria ou Comercial.<br>
+        <strong>2. Colaboradores (Bloco 2):</strong> código + senha individual pedidos <em>dentro da Secretaria</em> para assinar Conferências e Pós-Vendas.<br>
+        <strong>3. Vendedores (Bloco 3):</strong> equipe selecionada ao lançar matrículas no Comercial.
+      </div>
+    </div>
+
+    <!-- BLOCO 1: SENHAS DE ENTRADA DOS PAINÉIS (LOGIN INICIAL) -->
+    <div class="card p-4 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h5 class="fw-bold mb-0"><i class="fa-solid fa-key me-2 text-warning"></i>1. Senhas de Login dos Painéis (Tela Inicial)</h5>
+          <small class="text-muted">Clique em "Editar / Senha" em Secretaria ou Comercial para definir a senha desejada, ou use o botão de restauração rápida.</small>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-outline-success btn-sm fw-semibold rounded-3" onclick="garantirAcessosPaineis()" title="Garante que Secretaria (SEC2026) e Comercial (COM2026) existam e estejam ativos, sem alterar sua senha Admin">
+            <i class="fa-solid fa-wand-magic-sparkles me-1"></i>Resetar Sec (SEC2026) e Com (COM2026)
+          </button>
+          <button class="btn btn-educ btn-sm" onclick="abrirModalUsuario()"><i class="fa-solid fa-plus me-1"></i>Novo Acesso de Painel</button>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>Identificação</th><th>Setor (Destino no Login)</th><th>Status</th><th class="text-end">Ações</th></tr></thead>
+          <tbody id="tbodyUsuarios"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- BLOCO 2: COLABORADORES -->
+    <div class="card p-4 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h5 class="fw-bold mb-0"><i class="fa-solid fa-id-badge me-2 text-warning"></i>2. Colaboradores (Assinatura na Secretaria &amp; Pós-Venda)</h5>
+          <small class="text-muted">Código de identificação e senha individual exigidos dentro da Secretaria para conferência documental e pós-venda.</small>
+        </div>
+        <button class="btn btn-educ btn-sm" onclick="abrirModalColaborador()"><i class="fa-solid fa-plus me-1"></i>Novo Colaborador</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>Código</th><th>Nome do Colaborador</th><th>Função / Setor</th><th>Status</th><th class="text-end">Ações</th></tr></thead>
+          <tbody id="tbodyColaboradores"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- BLOCO 3: VENDEDORES -->
+    <div class="card p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h5 class="fw-bold mb-0"><i class="fa-solid fa-user-tie me-2 text-warning"></i>3. Vendedores (Equipe Comercial)</h5>
+          <small class="text-muted">Lista de consultores disponíveis ao lançar uma matrícula na Gerência Comercial.</small>
+        </div>
+        <button class="btn btn-educ btn-sm" onclick="abrirModalVendedor()"><i class="fa-solid fa-plus me-1"></i>Novo Vendedor</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>Código</th><th>Nome do Vendedor</th><th>Status</th><th class="text-end">Ações</th></tr></thead>
+          <tbody id="tbodyVendedores"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 3: ORIENTAÇÕES DO PÓS-VENDA -->
+  <section id="admOrientacoes" class="adm-tab d-none">
+    <div class="card p-4">
+      <div class="mb-3">
+        <h5 class="fw-bold mb-1"><i class="fa-solid fa-lightbulb me-2 text-warning"></i>Orientações exibidas para o Colaborador no Pós-Venda</h5>
+        <small class="text-muted">Edite os textos de orientação que aparecem automaticamente em cada etapa do atendimento na Secretaria.</small>
+      </div>
+      <form onsubmit="salvarOrientacoesPV(event); return false;">
+        <div class="mb-3"><label class="form-label fw-semibold small">Etapa 1 — Dados do Responsável Financeiro</label><textarea id="oriEtapa1" class="form-control" rows="2"></textarea></div>
+        <div class="mb-3"><label class="form-label fw-semibold small">Etapa 2 — Dados do Aluno</label><textarea id="oriEtapa2" class="form-control" rows="2"></textarea></div>
+        <div class="mb-3"><label class="form-label fw-semibold small">Etapa 3 — Curso, Horário e Condições Financeiras</label><textarea id="oriEtapa3" class="form-control" rows="2"></textarea></div>
+        <div class="mb-3"><label class="form-label fw-semibold small">Etapa 4 — Regras Contratuais, Práticas e Canais Oficiais</label><textarea id="oriEtapa4" class="form-control" rows="3"></textarea></div>
+        <button type="submit" class="btn btn-educ px-4"><i class="fa-solid fa-floppy-disk me-1"></i>Salvar Orientações do Pós-Venda</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ABA 4: CAMPANHAS -->
+  <section id="admCampanhas" class="adm-tab d-none">
+    <div class="card p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div><h5 class="fw-bold mb-0">Campanhas (Quando não há venda de material)</h5><small class="text-muted">Campanhas ativas aparecem como opção na Gerência Comercial.</small></div>
+        <button class="btn btn-educ btn-sm" onclick="abrirModalCampanha()"><i class="fa-solid fa-plus me-1"></i>Nova Campanha</button>
+      </div>
+      <div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Nome da Campanha</th><th>Alerta Suporte Site</th><th>Status</th><th class="text-end">Ações</th></tr></thead><tbody id="tbodyCampanhas"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ABA 5: DISCIPLINAS -->
+  <section id="admDisciplinas" class="adm-tab d-none">
+    <div class="card p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <input type="text" id="buscaDisc" class="form-control form-control-sm" style="width:290px;" placeholder="Buscar disciplina..." oninput="renderDisciplinas()">
+        <button class="btn btn-educ btn-sm" onclick="abrirModalDisciplina()"><i class="fa-solid fa-plus me-1"></i>Nova Disciplina</button>
+      </div>
+      <div class="table-responsive" style="max-height:520px;overflow-y:auto;"><table class="table table-sm table-hover align-middle mb-0"><thead><tr><th>Nome da Disciplina</th><th>Carga Horária</th><th class="text-end">Ações</th></tr></thead><tbody id="tbodyDisciplinas"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ABA 6: PACOTES -->
+  <section id="admPacotes" class="adm-tab d-none">
+    <div class="card p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <input type="text" id="buscaPac" class="form-control form-control-sm" style="width:290px;" placeholder="Buscar pacote (CN ou Novo)..." oninput="renderPacotes()">
+        <button class="btn btn-educ btn-sm" onclick="abrirModalPacote()"><i class="fa-solid fa-plus me-1"></i>Novo Pacote</button>
+      </div>
+      <div class="table-responsive" style="max-height:520px;overflow-y:auto;"><table class="table table-sm table-hover align-middle mb-0"><thead><tr><th>Nome do Pacote</th><th>Tipo</th><th>Duração</th><th>CH Total</th><th>Qtd. Disc.</th><th class="text-end">Ações</th></tr></thead><tbody id="tbodyPacotes"></tbody></table></div>
+    </div>
+  </section>
+</div>
+
+<!-- MODAIS ADMIN -->
+<div class="modal fade" id="modalUsuario" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header bg-dark text-white"><h5 class="modal-title" id="usrTit">Acesso de Painel</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <form id="formUsuario" novalidate onsubmit="salvarUsuario(event); return false;"><input type="hidden" id="usrId">
+    <div class="modal-body">
+      <div class="mb-3"><label class="form-label small fw-semibold">Nome / Identificação *</label><input type="text" id="usrNome" class="form-control"></div>
+      <div class="mb-3"><label class="form-label small fw-semibold">Setor *</label><select id="usrPerfil" class="form-select"><option value="SECRETARIA">Secretaria da Escola</option><option value="COMERCIAL">Gerência Comercial</option><option value="ADMIN">Administrativo / Pedagógico (Master)</option></select></div>
+      <div class="mb-2"><label class="form-label small fw-semibold">Senha de Acesso <span id="usrSenhaHint" class="text-muted"></span></label><input type="text" id="usrSenha" class="form-control" placeholder="Digite a nova senha (visível para conferência)"></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-educ">Salvar Acesso</button></div>
+  </form>
+</div></div></div>
+
+<div class="modal fade" id="modalColaborador" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header bg-dark text-white"><h5 class="modal-title" id="colabTit">Colaborador</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <form id="formColaborador" novalidate onsubmit="salvarColaborador(event); return false;"><input type="hidden" id="colabId">
+    <div class="modal-body">
+      <div class="mb-3"><label class="form-label small fw-semibold">Código de Identificação *</label><input type="text" id="colabCodigo" class="form-control text-uppercase fw-bold" placeholder="Ex: COL-01"></div>
+      <div class="mb-3"><label class="form-label small fw-semibold">Nome Completo do Colaborador *</label><input type="text" id="colabNome" class="form-control"></div>
+      <div class="mb-3"><label class="form-label small fw-semibold">Função / Setor</label><input type="text" id="colabFuncao" class="form-control" placeholder="Ex: Secretaria / Pós-Venda"></div>
+      <div class="mb-2"><label class="form-label small fw-semibold">Senha Individual <span id="colabSenhaHint" class="text-muted"></span></label><input type="text" id="colabSenha" class="form-control" placeholder="Senha usada para validar ações"></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-educ">Salvar Colaborador</button></div>
+  </form>
+</div></div></div>
+
+<div class="modal fade" id="modalVendedor" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header bg-dark text-white"><h5 class="modal-title" id="vendTit">Vendedor</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <form id="formVendedor" novalidate onsubmit="salvarVendedor(event); return false;"><input type="hidden" id="vendId">
+    <div class="modal-body">
+      <div class="mb-3"><label class="form-label small fw-semibold">Código de Identificação *</label><input type="text" id="vendCodigo" class="form-control text-uppercase fw-bold" placeholder="Ex: VEND-01"></div>
+      <div class="mb-3"><label class="form-label small fw-semibold">Nome Completo do Vendedor *</label><input type="text" id="vendNome" class="form-control"></div>
+      <div class="mb-2"><label class="form-label small fw-semibold">Senha Individual <span id="vendSenhaHint" class="text-muted"></span></label><input type="text" id="vendSenha" class="form-control" placeholder="Senha individual do vendedor"></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-educ">Salvar Vendedor</button></div>
+  </form>
+</div></div></div>
+
+<div class="modal fade" id="modalCampanha" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header bg-dark text-white"><h5 class="modal-title" id="campTit">Campanha</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <form id="formCampanha" novalidate onsubmit="salvarCampanha(event); return false;"><input type="hidden" id="campId">
+    <div class="modal-body">
+      <div class="mb-3"><label class="form-label small fw-semibold">Nome da Campanha *</label><input type="text" id="campNome" class="form-control" placeholder="Ex: Suporte, Black Friday, Páscoa"></div>
+      <div class="form-check"><input class="form-check-input" type="checkbox" id="campSuporte"><label class="form-check-label small fw-semibold" for="campSuporte">Exige cadastro no suporte do site</label></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-educ">Salvar Campanha</button></div>
+  </form>
+</div></div></div>
+
+<div class="modal fade" id="modalDisciplina" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header bg-dark text-white"><h5 class="modal-title" id="discTit">Disciplina</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <form id="formDisciplina" novalidate onsubmit="salvarDisciplina(event); return false;"><input type="hidden" id="discId">
+    <div class="modal-body">
+      <div class="mb-3"><label class="form-label small fw-semibold">Nome da Disciplina *</label><input type="text" id="discNome" class="form-control"></div>
+      <div class="mb-2"><label class="form-label small fw-semibold">Carga Horária (h) *</label><input type="number" id="discCH" class="form-control" min="1"></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-educ">Salvar</button></div>
+  </form>
+</div></div></div>
+
+<div class="modal fade" id="modalPacote" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+  <div class="modal-header bg-dark text-white"><h5 class="modal-title" id="pacTit">Pacote</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <form id="formPacote" novalidate onsubmit="salvarPacote(event); return false;"><input type="hidden" id="pacId">
+    <div class="modal-body">
+      <div class="row g-2 mb-3">
+        <div class="col-md-6"><label class="form-label small fw-semibold">Nome do Pacote *</label><input type="text" id="pacNome" class="form-control"></div>
+        <div class="col-md-2"><label class="form-label small fw-semibold">Tipo</label><select id="pacCat" class="form-select"><option value="NOVO">NOVO</option><option value="CN">CN</option></select></div>
+        <div class="col-md-2"><label class="form-label small fw-semibold">Duração (m) *</label><input type="number" id="pacDur" class="form-control" min="1"></div>
+        <div class="col-md-2"><label class="form-label small fw-semibold">CH Total *</label><input type="number" id="pacCH" class="form-control" min="1"></div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">Mensalidade Ref.</label><input type="text" id="pacMens" class="form-control" placeholder="189.90"></div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mb-2"><span class="small fw-bold">Disciplinas do Pacote</span><button type="button" class="btn btn-sm btn-outline-dark" onclick="addLinhaPacote()">+ Disciplina</button></div>
+      <div id="pacDiscList" class="d-flex flex-column gap-2"></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-educ">Salvar Pacote</button></div>
+  </form>
+</div></div></div>
+
+<div class="modal fade" id="modalRelatorioAdmin" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header bg-danger text-white"><h5 class="modal-title"><i class="fa-solid fa-file-pdf me-2"></i>Gerar Relatório Geral em PDF</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">Tipo de Relatório *</label>
+      <select id="relTipoAdm" class="form-select form-select-sm fw-bold">
+        <option value="MATRICULAS">Matrículas &amp; Conferências (Geral)</option>
+        <option value="DEVOLUCOES">Documentos Devolvidos / Pendências</option>
+        <option value="POS_VENDA">Atendimentos de Pós-Venda</option>
+        <option value="ADITIVOS">Aditivos Contratuais</option>
+      </select>
+    </div>
+    <div class="row g-2">
+      <div class="col-6"><label class="form-label small fw-semibold">Data Inicial</label><input type="date" id="relDataIni" class="form-control form-control-sm"></div>
+      <div class="col-6"><label class="form-label small fw-semibold">Data Final</label><input type="date" id="relDataFim" class="form-control form-control-sm"></div>
+      <div class="col-6"><label class="form-label small fw-semibold">Matrícula</label><input type="text" id="relMat" class="form-control form-control-sm" placeholder="Opcional"></div>
+      <div class="col-6"><label class="form-label small fw-semibold">Nome do Aluno</label><input type="text" id="relAluno" class="form-control form-control-sm" placeholder="Opcional"></div>
+      <div class="col-6"><label class="form-label small fw-semibold">Colaborador / Vendedor</label><input type="text" id="relColab" class="form-control form-control-sm" placeholder="Opcional"></div>
+      <div class="col-6"><label class="form-label small fw-semibold">Situação</label><input type="text" id="relStatus" class="form-control form-control-sm" placeholder="Ex: APROVADA, pendências"></div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+    <button type="button" class="btn btn-danger" onclick="exportarPDFAdmin()"><i class="fa-solid fa-download me-1"></i>Baixar PDF</button>
+  </div>
+</div></div></div>
+
+<div class="modal fade" id="modalDetalheMaster" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+  <div class="modal-header text-white" style="background:linear-gradient(135deg,#ff7e1a,#e05600);"><h5 class="modal-title"><i class="fa-solid fa-magnifying-glass-chart me-2"></i>Demonstrativo Completo — Matrícula #<span id="detMatNum"></span></h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body" id="detMatBody"></div>
+</div></div></div>
+
+<div class="modal fade" id="modalTimeline" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+  <div class="modal-header bg-dark text-white"><h5 class="modal-title"><i class="fa-solid fa-clock-rotate-left me-2"></i>Linha do Tempo — Matrícula #<span id="tlMat"></span></h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body" id="tlBody"></div>
+</div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const API_URL_FALLBACK = "https://script.google.com/macros/s/AKfycbxTRwVdeCH4NSC-B8LdB6d_awiQittBWj4gfGGGlGfc1POmUCXLyMviDIKonIPvjeVu/exec";
+
+  const EducNotify = {
+    toast(msg, icon = 'success') { Swal.fire({ toast: true, position: 'top-end', icon, title: msg, showConfirmButton: false, timer: 3200, timerProgressBar: true, background: '#ffffff', color: '#1f2937' }); },
+    info(titulo, texto, icon = 'info') { return Swal.fire({ icon, title: titulo, html: texto, confirmButtonText: 'Entendi', confirmButtonColor: '#ff6b00' }); },
+    erro(titulo, texto) { return Swal.fire({ icon: 'error', title: titulo || 'Atenção', text: texto || '', confirmButtonText: 'Fechar', confirmButtonColor: '#dc3545' }); },
+    async confirmar(titulo, texto, btnOk = 'Confirmar', corOk = '#ff6b00') {
+      const r = await Swal.fire({ icon: 'question', title: titulo, html: texto, showCancelButton: true, confirmButtonText: btnOk, cancelButtonText: 'Cancelar', confirmButtonColor: corOk, cancelButtonColor: '#6c757d', reverseButtons: true });
+      return r.isConfirmed;
+    }
+  };
+
+  function formatarFormaPagamento(cod) {
+    const map = { PIX: 'Pix', CARTAO_CREDITO: 'Cartão de Crédito', CARTAO_DEBITO: 'Cartão de Débito', CARTAO: 'Cartão', DINHEIRO: 'Dinheiro', ISENTO: 'Isento' };
+    return map[cod] || cod || '-';
+  }
+  function obterUrlServidor() { return (localStorage.getItem('educ_api_url') || API_URL_FALLBACK).trim(); }
+
+  const EducAPI = {
+    getToken() { return sessionStorage.getItem('educ_token'); },
+    getUser() { try { return JSON.parse(sessionStorage.getItem('educ_user') || 'null'); } catch (e) { return null; } },
+    logout() { sessionStorage.clear(); window.location.href = 'index.html'; },
+    routeByPerfil(perfil) { return perfil === 'ADMIN' ? 'admin.html' : (perfil === 'SECRETARIA' ? 'secretaria.html' : (perfil === 'COMERCIAL' ? 'comercial.html' : 'index.html')); },
+    requireAuth(perfisPermitidos) {
+      const token = this.getToken(), user = this.getUser();
+      if (!token || !user || !obterUrlServidor()) { window.location.href = 'index.html'; return null; }
+      if (perfisPermitidos && !perfisPermitidos.includes(user.perfil)) { window.location.href = this.routeByPerfil(user.perfil); return null; }
+      const labels = { ADMIN: 'ADMINISTRATIVO / PEDAGÓGICO', SECRETARIA: 'SECRETARIA DA ESCOLA', COMERCIAL: 'GERÊNCIA COMERCIAL' };
+      document.getElementById('navUserName').textContent = user.nome;
+      document.getElementById('navUserPerfil').textContent = labels[user.perfil] || user.perfil;
+      return user;
+    },
+    toggleLoading(show, msg) {
+      const el = document.getElementById('loadingOverlay');
+      if (msg) document.getElementById('loadingText').textContent = msg;
+      if (el) el.style.display = show ? 'flex' : 'none';
+    },
+    async call(payload, loadingMsg) {
+      const url = obterUrlServidor();
+      if (!url) { window.location.href = 'index.html'; return null; }
+      this.toggleLoading(true, loadingMsg || 'Sincronizando...');
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 18000);
+      try {
+        const resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ token: this.getToken() }, payload)), signal: controller.signal });
+        const texto = await resp.text();
+        let data;
+        try { data = JSON.parse(texto); } catch (err) { throw new Error('Resposta inválida do Google Apps Script.'); }
+        if (data.authError) { await EducNotify.erro('Sessão encerrada', data.msg); this.logout(); return null; }
+        return data;
+      } catch (err) {
+        if (err.name === 'AbortError') EducNotify.erro('Tempo esgotado', 'O servidor Google demorou mais de 18s para responder.');
+        else EducNotify.erro('Falha de comunicação', err.message);
+        return null;
+      } finally { clearTimeout(timer); this.toggleLoading(false); }
+    }
+  };
+
+  function esc(str) { return String(str == null ? '' : str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+  function fmtDH(iso) { if (!iso) return '-'; const d = new Date(iso); return isNaN(d.getTime()) ? String(iso) : d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); }
+  function fmtDataBR(isoDate) { if (!isoDate) return '-'; const p = String(isoDate).split('T')[0].split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : String(isoDate); }
+
+  function badgeStatus(st) {
+    const map = {
+      CADASTRADA_COMERCIAL: ['bg-light text-dark border border-warning', 'Cadastrada (Gerar Código)'],
+      AGUARDANDO_RECEBIMENTO: ['bg-secondary', 'Aguardando Secretaria'],
+      EM_CONFERENCIA: ['bg-info text-dark', 'Em Conferência (24h)'],
+      DEVOLVIDA_COMERCIAL: ['bg-danger', 'Devolvida ao Comercial (24h)'],
+      PENDENCIA_CORRIGIDA_COMERCIAL: ['bg-warning text-dark', 'Corrigida (Aguard. Entrega)'],
+      CORRIGIDA_AGUARDANDO_CONFERENCIA: ['bg-primary', 'Devolvida — Aguard. Receb.'],
+      APROVADA: ['bg-success', 'Conferência Aprovada']
+    };
+    const [cls, txt] = map[st] || ['bg-dark', st || '-'];
+    return `<span class="badge ${cls}">${txt}</span>`;
+  }
+
+  function renderPrazosHtml(m) {
+    const agora = Date.now(); let html = '';
+    if (m.status_atual === 'EM_CONFERENCIA' && m.prazo_conferencia_24h) {
+      const h = Math.round((new Date(m.prazo_conferencia_24h).getTime() - agora) / 3600000);
+      html += `<div class="small ${h < 0 ? 'text-danger fw-bold' : 'text-muted'}" style="font-size:.74rem;"><i class="fa-regular fa-clock me-1"></i>${h < 0 ? 'Conferência 24h vencida!' : 'Restam ' + h + 'h p/ conferir'}</div>`;
+    }
+    if (m.status_atual === 'DEVOLVIDA_COMERCIAL' && m.prazo_correcao_24h) {
+      const h = Math.round((new Date(m.prazo_correcao_24h).getTime() - agora) / 3600000);
+      html += `<div class="small ${h < 0 ? 'text-danger fw-bold' : 'text-muted'}" style="font-size:.74rem;"><i class="fa-solid fa-hourglass-half me-1"></i>${h < 0 ? 'Prazo 24h Comercial vencido!' : 'Comercial: restam ' + h + 'h'}</div>`;
+    }
+    if (m.pos_venda_status && m.pos_venda_status !== 'NAO_INICIADO') {
+      html += `<div class="small text-success fw-semibold" style="font-size:.72rem;"><i class="fa-solid fa-check-double me-1"></i>Pós-venda: ${esc(m.pos_venda_status)}</div>`;
+    }
+    return html;
+  }
+
+  async function abrirTimelineCompartilhada(matId) {
+    const res = await EducAPI.call({ action: 'timeline', matricula_id: matId }, 'Carregando Linha do Tempo...');
+    if (!res || !res.ok) return;
+    document.getElementById('tlMat').textContent = matId;
+    document.getElementById('tlBody').innerHTML = (res.eventos || []).map(ev => `
+      <div class="timeline-item">
+        <div class="d-flex justify-content-between"><strong class="text-dark">${esc(String(ev.acao || '').replace(/_/g, ' '))}</strong><span class="small text-muted">${fmtDH(ev.data_hora)}</span></div>
+        <div class="small text-secondary mb-1"><i class="fa-solid fa-user me-1"></i>${esc(ev.usuario_nome)} <span class="badge bg-light text-dark border ms-1">${esc(ev.setor || '')}</span></div>
+        <div class="small bg-light p-2 rounded border">${esc(ev.detalhes)}</div>
+      </div>`).join('') || '<p class="text-muted">Nenhum evento registrado ainda.</p>';
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalTimeline')).show();
+  }
+
+  let ADM = { matriculas: [], metricas: {}, usuarios: [], colaboradores: [], orientacoes_pv: {}, vendedores: [], campanhas: [], disciplinas: [], pacotes: [], pos_vendas: [], aditivos: [], conferencias: [] };
+  let chartStatusInst = null, chartVendInst = null;
+  const USER = EducAPI.requireAuth(['ADMIN']);
+  if (USER) carregarAdmin();
+
+  function trocarAbaAdmin(tabId, btn) {
+    document.querySelectorAll('.adm-tab').forEach(s => s.classList.add('d-none'));
+    document.getElementById(tabId).classList.remove('d-none');
+    document.querySelectorAll('#adminNav .nav-link').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  async function carregarAdmin() {
+    const res = await EducAPI.call({ action: 'bootstrap' });
+    if (!res || !res.ok) return;
+    ADM.matriculas = res.matriculas || []; ADM.metricas = res.metricas || {};
+    ADM.usuarios = res.usuarios || []; ADM.colaboradores = res.colaboradores || [];
+    ADM.orientacoes_pv = res.orientacoes_pv || {}; ADM.vendedores = res.vendedores || [];
+    ADM.campanhas = res.campanhas || []; ADM.disciplinas = res.disciplinas || [];
+    ADM.pacotes = res.pacotes || []; ADM.pos_vendas = res.pos_vendas || [];
+    ADM.aditivos = res.aditivos || []; ADM.conferencias = res.conferencias || [];
+
+    document.getElementById('cntCamp').textContent = ADM.campanhas.length;
+    document.getElementById('cntDisc').textContent = ADM.disciplinas.length;
+    document.getElementById('cntPac').textContent = ADM.pacotes.length;
+
+    renderKPIs(); renderCentralAlertas(); renderGraficos(); renderTabelaGeral();
+    renderResumos(); renderUsuarios(); renderColaboradores(); renderVendedores();
+    renderOrientacoesPV(); renderCampanhas(); renderDisciplinas(); renderPacotes();
+  }
+
+  async function garantirAcessosPaineis() {
+    const ok = await EducNotify.confirmar(
+      'Restaurar senhas da Secretaria e Comercial?',
+      'Isso garantirá que os acessos da <strong>Secretaria</strong> (senha <code>SEC2026</code>) e do <strong>Comercial</strong> (senha <code>COM2026</code>) estejam ativos. Sua senha do Administrativo não será alterada.',
+      'Sim, restaurar agora', '#059669'
+    );
+    if (!ok) return;
+    const res = await EducAPI.call({ action: 'admin_garantir_paineis' }, 'Restaurando acessos dos painéis...');
+    if (res && res.ok) { EducNotify.info('Acessos restaurados!', res.msg, 'success'); carregarAdmin(); }
+    else if (res) EducNotify.erro('Erro', res.msg);
+  }
+
+  function renderOrientacoesPV() {
+    const o = ADM.orientacoes_pv || {};
+    document.getElementById('oriEtapa1').value = o.etapa1 || 'Confirme pausadamente cada dado diretamente com o responsável financeiro. Em caso de divergência, informe o dado correto para atualização no CGD.';
+    document.getElementById('oriEtapa2').value = o.etapa2 || 'Valide os dados cadastrais do aluno. Confirme se e-mail e telefone estão corretos para avisos pedagógicos.';
+    document.getElementById('oriEtapa3').value = o.etapa3 || 'Confirme o curso contratado, dia da semana, horário da turma, valor da mensalidade e dia de vencimento acordados.';
+    document.getElementById('oriEtapa4').value = o.etapa4 || 'Reforce as regras de rescisão contratual, agendamento prévio de aulas práticas, justificativa de faltas, uso do uniforme completo e Comunidade de Pais.';
+  }
+
+  async function salvarOrientacoesPV(e) {
+    if (e) e.preventDefault();
+    const res = await EducAPI.call({
+      action: 'admin_salvar_orientacoes_pv',
+      orientacoes: {
+        etapa1: document.getElementById('oriEtapa1').value.trim(), etapa2: document.getElementById('oriEtapa2').value.trim(),
+        etapa3: document.getElementById('oriEtapa3').value.trim(), etapa4: document.getElementById('oriEtapa4').value.trim()
+      }
+    }, 'Salvando orientações...');
+    if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); } else if (res) EducNotify.erro('Erro', res.msg);
+  }
+
+  function renderKPIs() {
+    const m = ADM.metricas;
+    const cards = [
+      { label: 'Total Matrículas', val: m.total || 0, cls: '', icon: 'fa-folder-open' },
+      { label: 'Sem Código (Comerc.)', val: m.cadastradas || 0, cls: 'info', icon: 'fa-hourglass-start' },
+      { label: 'Em Conferência (24h)', val: m.em_conferencia || 0, cls: 'gold', icon: 'fa-clipboard-check' },
+      { label: 'Devolvidas (24h)', val: m.devolvidas || 0, cls: 'danger', icon: 'fa-rotate-left' },
+      { label: 'Conformidade (1ª)', val: (m.indice_conformidade ?? 100) + '%', cls: 'success', icon: 'fa-award' },
+      { label: 'Pós-Vendas / Aditivos', val: `${ADM.pos_vendas.length} / ${ADM.aditivos.length}`, cls: 'gold', icon: 'fa-headset' }
+    ];
+    document.getElementById('kpiRow').innerHTML = cards.map(c => `
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="card card-kpi ${c.cls} p-3 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="small text-muted fw-semibold">${c.label}</span>
+            <i class="fa-solid ${c.icon} text-muted opacity-50"></i>
+          </div>
+          <div class="fs-4 fw-bold text-dark">${c.val}</div>
+        </div>
+      </div>`).join('');
+  }
+
+  function renderCentralAlertas() {
+    const agora = Date.now(), alertas = [];
+    ADM.matriculas.forEach(m => {
+      const refData = new Date(m.data_entrega || m.data_cadastro || m.atualizado_em || agora).getTime();
+      if (m.status_atual === 'DEVOLVIDA_COMERCIAL' && m.prazo_correcao_24h) {
+        const lim = new Date(m.prazo_correcao_24h).getTime(), h = Math.round((lim - agora) / 3600000);
+        alertas.push({ mat: m.matricula_id, ts: lim, critico: h <= 4, tipo: 'DEVOLUÇÃO COMERCIAL (24h)', msg: h < 0 ? `Vencida há ${Math.abs(h)}h! Vendedor: ${m.vendedor_venda || '-'}` : `Restam ${h}h para corrigir. Vendedor: ${m.vendedor_venda || '-'}` });
+      }
+      if (m.status_atual === 'EM_CONFERENCIA' && m.prazo_conferencia_24h) {
+        const lim = new Date(m.prazo_conferencia_24h).getTime(), h = Math.round((lim - agora) / 3600000);
+        if (h <= 12) alertas.push({ mat: m.matricula_id, ts: lim, critico: h <= 4, tipo: 'CONFERÊNCIA SECRETARIA (24h)', msg: h < 0 ? `Vencida há ${Math.abs(h)}h!` : `Restam ${h}h para conferir.` });
+      }
+      if (m.status_atual === 'CADASTRADA_COMERCIAL') {
+        alertas.push({ mat: m.matricula_id, ts: refData, critico: false, tipo: 'AGUARDANDO GERAR CÓDIGO', msg: `Cadastrada em ${fmtDH(m.data_cadastro || m.atualizado_em)} (Vendedor: ${m.vendedor_venda || '-'}).` });
+      }
+    });
+    alertas.sort((a, b) => a.ts - b.ts);
+    const box = document.getElementById('centralAlertasBox');
+    if (!alertas.length) { box.innerHTML = '<div class="text-success small fw-semibold p-2"><i class="fa-solid fa-circle-check me-2"></i>Nenhum alerta crítico ou prazo vencendo no momento.</div>'; return; }
+    box.innerHTML = `<div class="d-flex flex-column gap-2" style="max-height:240px;overflow-y:auto;">` + alertas.map(a => `
+      <div class="alerta-prio-item ${a.critico ? '' : 'aviso'} d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div><span class="badge ${a.critico ? 'bg-danger' : 'bg-warning text-dark'} me-1">${a.tipo}</span><strong>Matrícula #${esc(a.mat)}</strong> — <span class="small">${esc(a.msg)}</span></div>
+        <div class="text-nowrap"><button class="btn btn-sm btn-outline-dark me-1" onclick="abrirDemonstrativo('${esc(a.mat)}')">Ver Detalhes</button><button class="btn btn-sm btn-outline-secondary" onclick="abrirTimelineCompartilhada('${esc(a.mat)}')"><i class="fa-solid fa-clock-rotate-left"></i></button></div>
+      </div>`).join('') + `</div>`;
+  }
+
+  function renderGraficos() {
+    const m = ADM.metricas;
+    const ctx1 = document.getElementById('chartStatus').getContext('2d');
+    if (chartStatusInst) chartStatusInst.destroy();
+    chartStatusInst = new Chart(ctx1, {
+      type: 'doughnut',
+      data: { labels: ['Cadastradas', 'Aguard. Secretaria', 'Em Conferência', 'Devolvidas', 'Aprovadas'], datasets: [{ data: [m.cadastradas || 0, m.aguardando_recebimento || 0, m.em_conferencia || 0, m.devolvidas || 0, m.aprovadas || 0], backgroundColor: ['#0284c7', '#64748b', '#f59e0b', '#dc2626', '#059669'], borderWidth: 2, borderColor: '#ffffff' }] },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'right' } } }
+    });
+    const contagemVend = {};
+    ADM.matriculas.forEach(x => { const v = x.vendedor_venda || x.vendedor_nome || 'Não informado'; contagemVend[v] = (contagemVend[v] || 0) + 1; });
+    const labelsV = Object.keys(contagemVend), valoresV = labelsV.map(k => contagemVend[k]);
+    const ctx2 = document.getElementById('chartVendedores').getContext('2d');
+    if (chartVendInst) chartVendInst.destroy();
+    chartVendInst = new Chart(ctx2, {
+      type: 'bar',
+      data: { labels: labelsV.length ? labelsV : ['Sem dados'], datasets: [{ label: 'Matrículas', data: valoresV.length ? valoresV : [0], backgroundColor: '#ff6b00', borderRadius: 8 }] },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }, plugins: { legend: { display: false } } }
+    });
+  }
+
+  function renderTabelaGeral() {
+    const q = document.getElementById('filtroBusca').value.trim().toLowerCase();
+    const st = document.getElementById('filtroStatus').value;
+    const lista = ADM.matriculas.filter(m => {
+      const txt = `${m.matricula_id} ${m.aluno_nome} ${m.curso_nome} ${m.vendedor_venda}`.toLowerCase();
+      return (!q || txt.includes(q)) && (!st || m.status_atual === st);
+    });
+    const tb = document.getElementById('tbodyGeral');
+    if (!lista.length) { tb.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">Nenhum registro encontrado.</td></tr>'; return; }
+    tb.innerHTML = lista.map(m => {
+      const taxa = m.taxa_houve === 'SIM' ? `Taxa: ${formatarFormaPagamento(m.taxa_forma)} (R$ ${esc(m.taxa_valor)})` : 'Sem taxa';
+      const mat = m.material_houve === 'SIM' ? `Mat: ${formatarFormaPagamento(m.material_forma)} (R$ ${esc(m.material_valor)})` : `Campanha: ${esc(m.material_campanha || m.material_tipo || '-')}`;
+      return `
+        <tr>
+          <td class="fw-bold">#${esc(m.matricula_id)}<div class="small fw-normal text-primary">${esc(m.vendedor_venda || m.vendedor_nome || '-')}</div></td>
+          <td><div class="fw-semibold">${esc(m.aluno_nome || 'Aguardando Secretaria')}</div><div class="small text-muted">${esc(m.curso_nome || '-')}</div></td>
+          <td class="small">${taxa}<div class="text-muted">${mat}</div></td>
+          <td>${badgeStatus(m.status_atual)}${renderPrazosHtml(m)}</td>
+          <td class="text-end text-nowrap"><button class="btn btn-sm btn-educ me-1" onclick="abrirDemonstrativo('${esc(m.matricula_id)}')"><i class="fa-solid fa-eye me-1"></i>Detalhes</button><button class="btn btn-sm btn-outline-dark" onclick="abrirTimelineCompartilhada('${esc(m.matricula_id)}')"><i class="fa-solid fa-clock-rotate-left"></i></button></td>
+        </tr>`;
+    }).join('');
+  }
+
+  function abrirDemonstrativo(matId) {
+    const m = ADM.matriculas.find(x => String(x.matricula_id) === String(matId));
+    if (!m) return;
+    const pvs = ADM.pos_vendas.filter(p => String(p.matricula_id) === String(matId));
+    const ads = ADM.aditivos.filter(a => String(a.matricula_id) === String(matId));
+    const confs = ADM.conferencias.filter(c => String(c.matricula_id) === String(matId));
+    document.getElementById('detMatNum').textContent = matId;
+    document.getElementById('detMatBody').innerHTML = `
+      <div class="row g-3 small">
+        <div class="col-md-6"><div class="p-3 bg-light rounded-3 border h-100">
+          <h6 class="fw-bold text-warning">1. Dados do Comercial</h6>
+          <div><strong>Vendedor:</strong> ${esc(m.vendedor_venda || '-')}</div>
+          <div><strong>Taxa:</strong> ${m.taxa_houve === 'SIM' ? formatarFormaPagamento(m.taxa_forma) + ' — R$ ' + esc(m.taxa_valor) : 'Não houve'}</div>
+          <div><strong>Material:</strong> ${m.material_houve === 'SIM' ? formatarFormaPagamento(m.material_forma) + ' — R$ ' + esc(m.material_valor) : 'Campanha: ' + esc(m.material_campanha || '-')}</div>
+          <div><strong>Protocolo Ativo:</strong> ${m.protocolo_ativo ? '<span class="badge bg-warning text-dark">' + esc(m.protocolo_ativo.codigo) + '</span>' : 'Nenhum aberto'}</div>
+        </div></div>
+        <div class="col-md-6"><div class="p-3 bg-light rounded-3 border h-100">
+          <h6 class="fw-bold text-primary">2. Dados da Secretaria / Contrato</h6>
+          <div><strong>Status:</strong> ${badgeStatus(m.status_atual)}</div>
+          <div><strong>Aluno:</strong> ${esc(m.aluno_nome || '-')} | <strong>Resp.:</strong> ${esc(m.responsavel_nome || '-')}</div>
+          <div><strong>Curso:</strong> ${esc(m.curso_nome || '-')} (${esc(m.qtd_mensalidades || '-')}x)</div>
+          <div><strong>Conferências:</strong> ${confs.length} | <strong>Devoluções:</strong> ${m.devolucoes_count || 0}</div>
+        </div></div>
+        <div class="col-md-6"><div class="p-3 bg-light rounded-3 border"><h6 class="fw-bold text-success">3. Pós-Venda (${pvs.length})</h6>${pvs.length ? pvs.map(p => `<div class="mb-1"><strong>${esc(p.status_pv)}</strong> por ${esc(p.responsavel_atendimento)} em ${fmtDH(p.data_hora_pv)}</div>`).join('') : '<span class="text-muted">Pós-venda ainda não registrado.</span>'}</div></div>
+        <div class="col-md-6"><div class="p-3 bg-light rounded-3 border"><h6 class="fw-bold text-dark">4. Aditivos (${ads.length})</h6>${ads.length ? ads.map(a => `<div class="mb-1">${esc(a.disciplina_nome)} (${a.carga_horaria}h → <strong>${a.prazo_meses}x</strong>)</div>`).join('') : '<span class="text-muted">Nenhum aditivo registrado.</span>'}</div></div>
+      </div>`;
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalDetalheMaster')).show();
+  }
+
+  function renderResumos() {
+    document.getElementById('admListaPV').innerHTML = ADM.pos_vendas.slice(0, 12).map((p, i) => `
+      <div class="border-bottom py-2 d-flex justify-content-between align-items-center">
+        <div><strong>#${esc(p.matricula_id)} — ${esc(p.aluno_nome)}</strong><div class="text-muted" style="font-size:.75rem;">Por: ${esc(p.responsavel_atendimento)} | ${fmtDH(p.data_hora_pv)}</div></div>
+        <div><span class="badge ${String(p.status_pv).includes('com pendências') ? 'bg-danger' : 'bg-success'} me-1">${esc(p.status_pv)}</span><button class="btn btn-sm btn-outline-dark py-0" onclick="verOcorrenciaPV(${i})">Ver</button></div>
+      </div>`).join('') || '<div class="text-muted">Nenhum pós-venda ainda.</div>';
+    document.getElementById('admListaAd').innerHTML = ADM.aditivos.slice(0, 12).map((a, i) => `
+      <div class="border-bottom py-2 d-flex justify-content-between align-items-center">
+        <div><strong>#${esc(a.matricula_id)} — ${esc(a.disciplina_nome)} (${a.carga_horaria}h)</strong><div class="text-muted" style="font-size:.75rem;">${esc(a.aluno_nome)} | Por: ${esc(a.criado_por)}</div></div>
+        <div><span class="badge bg-warning text-dark me-1">${a.prazo_meses}x</span><button class="btn btn-sm btn-outline-dark py-0" onclick="verOcorrenciaAd(${i})">Ver</button></div>
+      </div>`).join('') || '<div class="text-muted">Nenhum aditivo ainda.</div>';
+  }
+  function verOcorrenciaPV(i) { const p = ADM.pos_vendas[i]; if (p) EducNotify.info('Pós-Venda #' + esc(p.matricula_id), `<pre class="occ-box text-start">${esc(p.ocorrencia_texto)}</pre>`); }
+  function verOcorrenciaAd(i) { const a = ADM.aditivos[i]; if (a) EducNotify.info('Aditivo #' + esc(a.matricula_id), `<pre class="occ-box text-start">${esc(a.ocorrencia_texto)}</pre>`); }
+
+  // ==================== SENHAS & ACESSOS ====================
+  function renderUsuarios() {
+    const labels = { ADMIN: 'Administrativo / Pedagógico', SECRETARIA: 'Secretaria da Escola', COMERCIAL: 'Gerência Comercial' };
+    const badgeCor = { ADMIN: 'bg-dark text-white', SECRETARIA: 'bg-primary-subtle text-primary border border-primary-subtle', COMERCIAL: 'bg-warning-subtle text-dark border border-warning-subtle' };
+    document.getElementById('tbodyUsuarios').innerHTML = ADM.usuarios.map(u => `
+      <tr>
+        <td class="fw-semibold">${esc(u.nome)}</td>
+        <td><span class="badge ${badgeCor[u.perfil] || 'bg-light text-dark border'}">${labels[u.perfil] || u.perfil}</span></td>
+        <td>${u.ativo ? '<span class="badge bg-success">Ativo</span>' : '<span class="badge bg-danger">Bloqueado</span>'}</td>
+        <td class="text-end text-nowrap">
+          <button class="btn btn-sm btn-outline-primary me-1" onclick="abrirModalUsuario('${esc(u.id)}')"><i class="fa-solid fa-key me-1"></i>Editar / Senha</button>
+          <button class="btn btn-sm ${u.ativo ? 'btn-outline-warning' : 'btn-outline-success'} me-1" onclick="toggleUsuario('${esc(u.id)}')">${u.ativo ? 'Bloquear' : 'Liberar'}</button>
+          <button class="btn btn-sm btn-outline-danger" onclick="excluirUsuario('${esc(u.id)}')"><i class="fa-solid fa-trash"></i></button>
+        </td>
+      </tr>`).join('') || '<tr><td colspan="4" class="text-center text-muted py-3">Nenhum painel cadastrado.</td></tr>';
+  }
+  function abrirModalUsuario(id = '') {
+    document.getElementById('formUsuario').reset(); document.getElementById('usrId').value = id;
+    if (id) {
+      const u = ADM.usuarios.find(x => String(x.id) === String(id));
+      document.getElementById('usrTit').textContent = 'Editar Acesso de Painel'; document.getElementById('usrNome').value = u.nome;
+      document.getElementById('usrPerfil').value = u.perfil; document.getElementById('usrSenhaHint').textContent = '(digite uma nova ou deixe vazio p/ manter)';
+    } else { document.getElementById('usrTit').textContent = 'Novo Acesso de Painel'; document.getElementById('usrSenhaHint').textContent = '(obrigatória)'; }
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalUsuario')).show();
+  }
+  async function salvarUsuario(e) {
+    if (e) e.preventDefault();
+    const id = document.getElementById('usrId').value, nome = document.getElementById('usrNome').value.trim(), senha = document.getElementById('usrSenha').value.trim();
+    if (!nome) return EducNotify.erro('Campo obrigatório', 'O campo Nome/Identificação está vazio.');
+    if (!id && !senha) return EducNotify.erro('Campo obrigatório', 'Defina uma Senha de Acesso.');
+    const res = await EducAPI.call({ action: 'admin_salvar_usuario', id: id || undefined, nome, perfil: document.getElementById('usrPerfil').value, senha });
+    if (res && res.ok) { bootstrap.Modal.getInstance(document.getElementById('modalUsuario')).hide(); EducNotify.toast(res.msg); carregarAdmin(); } else if (res) EducNotify.erro('Erro', res.msg);
+  }
+  async function toggleUsuario(id) { const res = await EducAPI.call({ action: 'admin_toggle_usuario', id }); if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); } else if (res) EducNotify.erro('Erro', res.msg); }
+  async function excluirUsuario(id) {
+    if (!(await EducNotify.confirmar('Excluir acesso?', 'O acesso será removido imediatamente.', 'Sim, excluir', '#dc3545'))) return;
+    const res = await EducAPI.call({ action: 'admin_excluir_usuario', id }); if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); } else if (res) EducNotify.erro('Erro', res.msg);
+  }
+
+  function renderColaboradores() {
+    document.getElementById('tbodyColaboradores').innerHTML = ADM.colaboradores.map(c => `
+      <tr>
+        <td><span class="badge bg-dark font-monospace">${esc(c.codigo)}</span></td>
+        <td class="fw-semibold">${esc(c.nome)}</td>
+        <td class="small text-muted">${esc(c.funcao || 'Secretaria / Pós-Venda')}</td>
+        <td>${c.ativo ? '<span class="badge bg-success">Ativo</span>' : '<span class="badge bg-danger">Bloqueado</span>'}</td>
+        <td class="text-end text-nowrap">
+          <button class="btn btn-sm btn-outline-primary me-1" onclick="abrirModalColaborador('${esc(c.id)}')">Editar / Senha</button>
+          <button class="btn btn-sm ${c.ativo ? 'btn-outline-warning' : 'btn-outline-success'} me-1" onclick="toggleColaborador('${esc(c.id)}')">${c.ativo ? 'Bloquear' : 'Ativar'}</button>
+          <button class="btn btn-sm btn-outline-danger" onclick="excluirColaborador('${esc(c.id)}')"><i class="fa-solid fa-trash"></i></button>
+        </td>
+      </tr>`).join('') || '<tr><td colspan="5" class="text-center text-muted py-3">Nenhum colaborador cadastrado.</td></tr>';
+  }
+  function abrirModalColaborador(id = '') {
+    document.getElementById('formColaborador').reset(); document.getElementById('colabId').value = id;
+    if (id) {
+      const c = ADM.colaboradores.find(x => String(x.id) === String(id));
+      document.getElementById('colabTit').textContent = 'Editar Colaborador'; document.getElementById('colabCodigo').value = c.codigo;
+      document.getElementById('colabNome').value = c.nome; document.getElementById('colabFuncao').value = c.funcao || '';
+      document.getElementById('colabSenhaHint').textContent = '(vazio mantém a atual)';
+    } else { document.getElementById('colabTit').textContent = 'Novo Colaborador'; document.getElementById('colabSenhaHint').textContent = '(obrigatória)'; }
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalColaborador')).show();
+  }
+  async function salvarColaborador(e) {
+    if (e) e.preventDefault();
+    const id = document.getElementById('colabId').value, codigo = document.getElementById('colabCodigo').value.trim().toUpperCase(), nome = document.getElementById('colabNome').value.trim(), senha = document.getElementById('colabSenha').value.trim();
+    if (!codigo) return EducNotify.erro('Campo obrigatório', 'O campo Código de Identificação está vazio.');
+    if (!nome) return EducNotify.erro('Campo obrigatório', 'O campo Nome do Colaborador está vazio.');
+    if (!id && !senha) return EducNotify.erro('Campo obrigatório', 'Defina uma Senha Individual para o novo colaborador.');
+    const res = await EducAPI.call({ action: 'admin_salvar_colaborador', id: id || undefined, codigo, nome, funcao: document.getElementById('colabFuncao').value.trim(), senha });
+    if (res && res.ok) { bootstrap.Modal.getInstance(document.getElementById('modalColaborador')).hide(); EducNotify.toast(res.msg); carregarAdmin(); } else if (res) EducNotify.erro('Erro', res.msg);
+  }
+  async function toggleColaborador(id) { const res = await EducAPI.call({ action: 'admin_toggle_colaborador', id }); if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); } }
+  async function excluirColaborador(id) {
+    if (!(await EducNotify.confirmar('Excluir colaborador?', 'Ele não poderá mais validar conferências ou pós-vendas.', 'Excluir', '#dc3545'))) return;
+    const res = await EducAPI.call({ action: 'admin_excluir_colaborador', id }); if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
+  }
+
+  function renderVendedores() {
+    document.getElementById('tbodyVendedores').innerHTML = ADM.vendedores.map(v => `
+      <tr>
+        <td><span class="badge bg-secondary font-monospace">${esc(v.codigo || v.id)}</span></td>
+        <td class="fw-semibold">${esc(v.nome)}</td>
+        <td>${v.ativo ? '<span class="badge bg-success">Ativo</span>' : '<span class="badge bg-danger">Bloqueado</span>'}</td>
+        <td class="text-end text-nowrap">
+          <button class="btn btn-sm btn-outline-primary me-1" onclick="abrirModalVendedor('${esc(v.id)}')">Editar / Senha</button>
+          <button class="btn btn-sm ${v.ativo ? 'btn-outline-warning' : 'btn-outline-success'} me-1" onclick="toggleVendedor('${esc(v.id)}')">${v.ativo ? 'Bloquear' : 'Ativar'}</button>
+          <button class="btn btn-sm btn-outline-danger" onclick="excluirVendedor('${esc(v.id)}')"><i class="fa-solid fa-trash"></i></button>
+        </td>
+      </tr>`).join('') || '<tr><td colspan="4" class="text-center text-muted py-3">Nenhum vendedor cadastrado.</td></tr>';
+  }
+  function abrirModalVendedor(id = '') {
+    document.getElementById('formVendedor').reset(); document.getElementById('vendId').value = id;
+    if (id) {
+      const v = ADM.vendedores.find(x => String(x.id) === String(id));
+      document.getElementById('vendTit').textContent = 'Editar Vendedor';
+      document.getElementById('vendCodigo').value = v.codigo || v.id;
+      document.getElementById('vendNome').value = v.nome;
+      document.getElementById('vendSenhaHint').textContent = '(vazio mantém a atual)';
+    } else { document.getElementById('vendTit').textContent = 'Novo Vendedor'; document.getElementById('vendSenhaHint').textContent = '(opcional)'; }
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalVendedor')).show();
+  }
+  async function salvarVendedor(e) {
+    if (e) e.preventDefault();
+    const id = document.getElementById('vendId').value, codigo = document.getElementById('vendCodigo').value.trim().toUpperCase(), nome = document.getElementById('vendNome').value.trim(), senha = document.getElementById('vendSenha').value.trim();
+    if (!codigo) return EducNotify.erro('Campo obrigatório', 'O campo Código de Identificação do vendedor está vazio.');
+    if (!nome) return EducNotify.erro('Campo obrigatório', 'O campo Nome do Vendedor está vazio.');
+    const res = await EducAPI.call({ action: 'admin_salvar_vendedor', id: id || undefined, codigo, nome, senha });
+    if (res && res.ok) { bootstrap.Modal.getInstance(document.getElementById('modalVendedor')).hide(); EducNotify.toast(res.msg); carregarAdmin(); } else if (res) EducNotify.erro('Erro', res.msg);
+  }
+  async function toggleVendedor(id) { const res = await EducAPI.call({ action: 'admin_toggle_vendedor', id }); if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); } }
+  async function excluirVendedor(id) {
+    if (!(await EducNotify.confirmar('Excluir vendedor?', 'Ele deixará de aparecer nas opções da Gerência Comercial.', 'Excluir', '#dc3545'))) return;
+    const res = await EducAPI.call({ action: 'admin_excluir_vendedor', id }); if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
+  }
+
+  // ==================== CAMPANHAS, DISCIPLINAS, PACOTES ====================
+  function renderCampanhas() {
+    document.getElementById('tbodyCampanhas').innerHTML = ADM.campanhas.map(c => `
+      <tr>
+        <td class="fw-semibold">${esc(c.nome)}</td>
+        <td>${c.exige_suporte_site ? '<span class="badge bg-warning text-dark">Sim</span>' : '<span class="badge bg-light text-dark border">Não</span>'}</td>
+        <td>${c.ativo ? '<span class="badge bg-success">Ativa</span>' : '<span class="badge bg-secondary">Inativa</span>'}</td>
+        <td class="text-end text-nowrap">
+          <button class="btn btn-sm btn-outline-primary me-1" onclick="abrirModalCampanha('${esc(c.id)}')">Editar</button>
+          <button class="btn btn-sm ${c.ativo ? 'btn-outline-warning' : 'btn-outline-success'} me-1" onclick="toggleCampanha('${esc(c.id)}')">${c.ativo ? 'Inativar' : 'Ativar'}</button>
+          <button class="btn btn-sm btn-outline-danger" onclick="excluirCampanha('${esc(c.id)}')"><i class="fa-solid fa-trash"></i></button>
+        </td>
+      </tr>`).join('') || '<tr><td colspan="4" class="text-center text-muted py-3">Nenhuma campanha cadastrada.</td></tr>';
+  }
+  function abrirModalCampanha(id = '') {
+    document.getElementById('formCampanha').reset(); document.getElementById('campId').value = id;
+    if (id) { const c = ADM.campanhas.find(x => String(x.id) === String(id)); document.getElementById('campTit').textContent = 'Editar Campanha'; document.getElementById('campNome').value = c.nome; document.getElementById('campSuporte').checked = Boolean(c.exige_suporte_site); }
+    else document.getElementById('campTit').textContent = 'Nova Campanha';
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCampanha')).show();
+  }
+  async function salvarCampanha(e) {
+    if (e) e.preventDefault();
+    const nome = document.getElementById('campNome').value.trim();
+    if (!nome) return EducNotify.erro('Campo obrigatório', 'O campo Nome da Campanha está vazio.');
+    const res = await EducAPI.call({ action: 'admin_salvar_campanha', id: document.getElementById('campId').value || undefined, nome, exige_suporte_site: document.getElementById('campSuporte').checked });
+    if (res && res.ok) { bootstrap.Modal.getInstance(document.getElementById('modalCampanha')).hide(); EducNotify.toast(res.msg); carregarAdmin(); } else if (res) EducNotify.erro('Erro', res.msg);
+  }
+  async function toggleCampanha(id) { const res = await EducAPI.call({ action: 'admin_toggle_campanha', id }); if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); } }
+  async function excluirCampanha(id) {
+    if (!(await EducNotify.confirmar('Excluir campanha?', 'Esta campanha será removida.', 'Excluir', '#dc3545'))) return;
+    const res = await EducAPI.call({ action: 'admin_excluir_campanha', id }); if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
+  }
+
+  function renderDisciplinas() {
+    const q = document.getElementById('buscaDisc').value.trim().toLowerCase();
+    document.getElementById('tbodyDisciplinas').innerHTML = ADM.disciplinas.filter(d => !q || String(d.nome).toLowerCase().includes(q)).map(d => `
+      <tr>
+        <td class="fw-semibold">${esc(d.nome)}</td><td>${d.carga_horaria}h</td>
+        <td class="text-end text-nowrap"><button class="btn btn-sm btn-outline-primary me-1" onclick="abrirModalDisciplina('${esc(d.id)}')">Editar</button><button class="btn btn-sm btn-outline-danger" onclick="excluirDisciplina('${esc(d.id)}')"><i class="fa-solid fa-trash"></i></button></td>
+      </tr>`).join('');
+  }
+  function abrirModalDisciplina(id = '') {
+    document.getElementById('formDisciplina').reset(); document.getElementById('discId').value = id;
+    if (id) { const d = ADM.disciplinas.find(x => String(x.id) === String(id)); document.getElementById('discTit').textContent = 'Editar Disciplina'; document.getElementById('discNome').value = d.nome; document.getElementById('discCH').value = d.carga_horaria; }
+    else document.getElementById('discTit').textContent = 'Nova Disciplina';
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalDisciplina')).show();
+  }
+  async function salvarDisciplina(e) {
+    if (e) e.preventDefault();
+    const nome = document.getElementById('discNome').value.trim(), ch = Number(document.getElementById('discCH').value);
+    if (!nome) return EducNotify.erro('Campo obrigatório', 'O campo Nome da Disciplina está vazio.');
+    if (!ch || ch <= 0) return EducNotify.erro('Campo obrigatório', 'Informe uma Carga Horária válida.');
+    const res = await EducAPI.call({ action: 'admin_salvar_disciplina', id: document.getElementById('discId').value || undefined, nome, carga_horaria: ch });
+    if (res && res.ok) { bootstrap.Modal.getInstance(document.getElementById('modalDisciplina')).hide(); EducNotify.toast(res.msg); carregarAdmin(); } else if (res) EducNotify.erro('Erro', res.msg);
+  }
+  async function excluirDisciplina(id) {
+    if (!(await EducNotify.confirmar('Excluir disciplina?', 'A disciplina será removida do catálogo.', 'Excluir', '#dc3545'))) return;
+    const res = await EducAPI.call({ action: 'admin_excluir_disciplina', id }); if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
+  }
+
+  function renderPacotes() {
+    const q = document.getElementById('buscaPac').value.trim().toLowerCase();
+    document.getElementById('tbodyPacotes').innerHTML = ADM.pacotes.filter(p => !q || String(p.nome).toLowerCase().includes(q)).map(p => `
+      <tr>
+        <td class="fw-semibold">${esc(p.nome)}</td>
+        <td><span class="badge ${p.categoria === 'CN' ? 'bg-secondary' : 'bg-warning text-dark'}">${esc(p.categoria)}</span></td>
+        <td>${p.duracao_meses}m</td><td>${p.carga_total_h}h</td><td>${(p.disciplinas || []).length}</td>
+        <td class="text-end text-nowrap"><button class="btn btn-sm btn-outline-primary me-1" onclick="abrirModalPacote('${esc(p.id)}')">Editar</button><button class="btn btn-sm btn-outline-danger" onclick="excluirPacote('${esc(p.id)}')"><i class="fa-solid fa-trash"></i></button></td>
+      </tr>`).join('');
+  }
+  function abrirModalPacote(id = '') {
+    document.getElementById('formPacote').reset(); document.getElementById('pacId').value = id; document.getElementById('pacDiscList').innerHTML = '';
+    if (id) {
+      const p = ADM.pacotes.find(x => String(x.id) === String(id));
+      document.getElementById('pacTit').textContent = 'Editar Pacote'; document.getElementById('pacNome').value = p.nome;
+      document.getElementById('pacCat').value = p.categoria || 'NOVO'; document.getElementById('pacDur').value = p.duracao_meses;
+      document.getElementById('pacCH').value = p.carga_total_h; document.getElementById('pacMens').value = p.mensalidade || '';
+      (p.disciplinas || []).forEach(d => addLinhaPacote(d.nome, d.versao, d.ch));
+    } else { document.getElementById('pacTit').textContent = 'Novo Pacote'; addLinhaPacote(); }
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalPacote')).show();
+  }
+  function addLinhaPacote(nome = '', versao = '', ch = '') {
+    const row = document.createElement('div');
+    row.className = 'row g-1 align-items-center pac-disc-row';
+    row.innerHTML = `<div class="col-md-6"><input type="text" class="form-control form-control-sm pd-nome" placeholder="Nome da disciplina" value="${esc(nome)}"></div><div class="col-md-3"><input type="text" class="form-control form-control-sm pd-ver" placeholder="Versão" value="${esc(versao)}"></div><div class="col-md-2"><input type="number" class="form-control form-control-sm pd-ch" placeholder="CH" value="${esc(ch)}"></div><div class="col-md-1 text-end"><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.pac-disc-row').remove()">&times;</button></div>`;
+    document.getElementById('pacDiscList').appendChild(row);
+  }
+  async function salvarPacote(e) {
+    if (e) e.preventDefault();
+    const nome = document.getElementById('pacNome').value.trim(), dur = Number(document.getElementById('pacDur').value), ch = Number(document.getElementById('pacCH').value);
+    if (!nome) return EducNotify.erro('Campo obrigatório', 'O campo Nome do Pacote está vazio.');
+    if (!dur || dur <= 0) return EducNotify.erro('Campo obrigatório', 'Informe a Duração em meses.');
+    const discs = Array.from(document.querySelectorAll('.pac-disc-row')).map(r => ({ nome: r.querySelector('.pd-nome').value.trim(), versao: r.querySelector('.pd-ver').value.trim() || '-', ch: Number(r.querySelector('.pd-ch').value || 0) })).filter(d => d.nome);
+    const res = await EducAPI.call({ action: 'admin_salvar_pacote', id: document.getElementById('pacId').value || undefined, nome, categoria: document.getElementById('pacCat').value, duracao_meses: dur, carga_total_h: ch, mensalidade: document.getElementById('pacMens').value, disciplinas: discs });
+    if (res && res.ok) { bootstrap.Modal.getInstance(document.getElementById('modalPacote')).hide(); EducNotify.toast(res.msg); carregarAdmin(); } else if (res) EducNotify.erro('Erro', res.msg);
+  }
+  async function excluirPacote(id) {
+    if (!(await EducNotify.confirmar('Excluir pacote?', 'O pacote será removido do catálogo.', 'Excluir', '#dc3545'))) return;
+    const res = await EducAPI.call({ action: 'admin_excluir_pacote', id }); if (res && res.ok) { EducNotify.toast(res.msg); carregarAdmin(); }
+  }
+
+  // ==================== RELATÓRIO PDF MASTER ====================
+  function abrirModalRelatorioAdmin() {
+    ['relDataIni','relDataFim','relMat','relAluno','relColab','relStatus'].forEach(id => document.getElementById(id).value = '');
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalRelatorioAdmin')).show();
+  }
+
+  function exportarPDFAdmin() {
+    const tipo = document.getElementById('relTipoAdm').value;
+    const dIni = document.getElementById('relDataIni').value;
+    const dFim = document.getElementById('relDataFim').value;
+    const fMat = document.getElementById('relMat').value.trim().toLowerCase();
+    const fAlu = document.getElementById('relAluno').value.trim().toLowerCase();
+    const fCol = document.getElementById('relColab').value.trim().toLowerCase();
+    const fSt = document.getElementById('relStatus').value.trim().toLowerCase();
+
+    const noPeriodo = (iso) => {
+      if (!dIni && !dFim) return true;
+      if (!iso) return false;
+      const d = String(iso).split('T')[0];
+      if (dIni && d < dIni) return false;
+      if (dFim && d > dFim) return false;
+      return true;
+    };
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'landscape' });
+    doc.setFontSize(14); doc.setTextColor(255, 107, 0);
+    doc.text('EDUC CENTRO DE ENSINO — RELATÓRIO ADMINISTRATIVO MASTER', 14, 15);
+    doc.setFontSize(9); doc.setTextColor(80);
+    doc.text(`Emitido em: ${new Date().toLocaleString('pt-BR')} | Relatório: ${tipo} | Período: ${dIni ? fmtDataBR(dIni) : 'Início'} até ${dFim ? fmtDataBR(dFim) : 'Hoje'}`, 14, 21);
+
+    let head = [], body = [];
+    if (tipo === 'MATRICULAS' || tipo === 'DEVOLUCOES') {
+      head = [['Matrícula', 'Aluno', 'Curso', 'Vendedor', 'Status', 'Devoluções', 'Data', 'Pendências / Obs.']];
+      body = ADM.matriculas.filter(m =>
+        (tipo !== 'DEVOLUCOES' || Number(m.devolucoes_count || 0) > 0 || m.status_atual === 'DEVOLVIDA_COMERCIAL') &&
+        noPeriodo(m.data_entrega || m.data_cadastro) &&
+        (!fMat || String(m.matricula_id).toLowerCase().includes(fMat)) &&
+        (!fAlu || String(m.aluno_nome || '').toLowerCase().includes(fAlu)) &&
+        (!fCol || String(m.vendedor_venda || '').toLowerCase().includes(fCol)) &&
+        (!fSt || String(m.status_atual || '').toLowerCase().includes(fSt))
+      ).map(m => ['#' + m.matricula_id, m.aluno_nome || '-', m.curso_nome || '-', m.vendedor_venda || '-', m.status_atual, String(m.devolucoes_count || 0), fmtDH(m.data_entrega || m.data_cadastro), m.motivo_devolucao_atual || '-']);
+    } else if (tipo === 'POS_VENDA') {
+      head = [['Matrícula', 'Aluno', 'Colaborador', 'Data', 'Situação', 'Ocorrência / Divergências']];
+      body = ADM.pos_vendas.filter(p =>
+        noPeriodo(p.data_hora_pv) &&
+        (!fMat || String(p.matricula_id).toLowerCase().includes(fMat)) &&
+        (!fAlu || String(p.aluno_nome || '').toLowerCase().includes(fAlu)) &&
+        (!fCol || String(p.responsavel_atendimento || '').toLowerCase().includes(fCol)) &&
+        (!fSt || String(p.status_pv || '').toLowerCase().includes(fSt))
+      ).map(p => ['#' + p.matricula_id, p.aluno_nome || '-', p.responsavel_atendimento || '-', fmtDH(p.data_hora_pv), p.status_pv || '-', p.ocorrencia_texto || '-']);
+    } else {
+      head = [['Matrícula', 'Aluno', 'Disciplina', 'CH', 'Mensalidades', 'Início -> Conclusão', 'Responsável']];
+      body = ADM.aditivos.filter(a =>
+        noPeriodo(a.criado_em || a.data_inicio) &&
+        (!fMat || String(a.matricula_id).toLowerCase().includes(fMat)) &&
+        (!fAlu || String(a.aluno_nome || '').toLowerCase().includes(fAlu)) &&
+        (!fCol || String(a.criado_por || '').toLowerCase().includes(fCol))
+      ).map(a => ['#' + a.matricula_id, a.aluno_nome || '-', a.disciplina_nome || '-', a.carga_horaria + 'h', a.prazo_meses + 'x', `${fmtDataBR(a.data_inicio)} -> ${a.data_conclusao}`, a.criado_por || '-']);
+    }
+
+    if (!body.length) return EducNotify.erro('Sem registros', 'Nenhum registro encontrado com os filtros informados.');
+    doc.autoTable({ head, body, startY: 26, styles: { fontSize: 8 }, headStyles: { fillColor: [255, 107, 0] } });
+    doc.save(`Educ_Master_${tipo}_${new Date().toISOString().slice(0,10)}.pdf`);
+    bootstrap.Modal.getInstance(document.getElementById('modalRelatorioAdmin')).hide();
+    EducNotify.toast('Relatório PDF gerado com sucesso!', 'success');
+  }
+</script>
+</body>
+</html>

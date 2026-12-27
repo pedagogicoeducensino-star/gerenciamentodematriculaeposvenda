@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerência Comercial | Educ</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --educ-orange: #ff6b00;
+      --educ-orange-hover: #e05600;
+      --educ-orange-soft: #fff3eb;
+      --educ-gold: #d4af37;
+      --educ-gold-soft: #fbf6e6;
+      --educ-bg: #f4f6f9;
+      --educ-surface: #ffffff;
+      --educ-border: #e7ebf0;
+      --educ-dark: #1f2937;
+      --educ-muted: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background: radial-gradient(circle at top right, #fff8f1 0%, var(--educ-bg) 38%, #edf1f6 100%);
+      color: var(--educ-dark);
+      font-family: 'Jost', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    /* TOP NAVBAR MODERNA */
+    .navbar-educ {
+      background: #ffffff;
+      border-bottom: 1px solid var(--educ-border);
+      border-top: 4px solid var(--educ-orange);
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+      padding: 10px 0;
+      position: sticky;
+      top: 0;
+      z-index: 1020;
+    }
+    .brand-logo-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid #f5dec6;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      box-shadow: 0 4px 12px rgba(255, 107, 0, 0.12);
+      flex-shrink: 0;
+    }
+    .brand-logo-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .brand-title { font-weight: 700; font-size: 1.08rem; color: var(--educ-dark); line-height: 1.15; }
+    .brand-sub { font-size: 0.76rem; color: var(--educ-muted); }
+
+    .user-chip {
+      background: #f8fafc;
+      border: 1px solid var(--educ-border);
+      border-radius: 12px;
+      padding: 5px 12px;
+      text-align: right;
+      line-height: 1.15;
+    }
+    .btn-nav-switch {
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #334155;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .btn-nav-switch:hover {
+      background: var(--educ-orange-soft);
+      border-color: #fdba74;
+      color: var(--educ-orange-hover);
+    }
+    .btn-sair-nav {
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 6px 13px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #b91c1c;
+      transition: all 0.2s ease;
+    }
+    .btn-sair-nav:hover {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #fff;
+    }
+
+    /* BOTÕES & ABAS */
+    .btn-educ {
+      background: linear-gradient(135deg, #ff7e1a 0%, #e05600 100%) !important;
+      border: none !important;
+      color: #ffffff !important;
+      font-weight: 600;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(255, 107, 0, 0.22);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .btn-educ:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 7px 16px rgba(255, 107, 0, 0.30);
+      color: #ffffff !important;
+    }
+
+    .nav-pills {
+      background: #ffffff;
+      padding: 8px;
+      border-radius: 16px;
+      border: 1px solid var(--educ-border);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .nav-pills .nav-link {
+      color: #475569;
+      background: transparent;
+      border: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-radius: 11px;
+      padding: 9px 16px;
+      transition: all 0.2s ease;
+    }
+    .nav-pills .nav-link:hover {
+      background: var(--educ-orange-soft);
+      color: var(--educ-orange-hover);
+    }
+    .nav-pills .nav-link.active {
+      background: linear-gradient(135deg, #ff7e1a 0%, #e05600 100%) !important;
+      color: #ffffff !important;
+      box-shadow: 0 6px 14px rgba(255, 107, 0, 0.25);
+    }
+    .sub-tabs {
+      background: transparent;
+      padding: 0;
+      border: none;
+      box-shadow: none;
+    }
+    .sub-tabs .nav-link {
+      background: #ffffff;
+      border: 1px solid var(--educ-border);
+      border-radius: 11px;
+      font-size: 0.86rem;
+      padding: 8px 14px;
+    }
+    .sub-tabs .nav-link.active {
+      background: #1e293b !important;
+      border-color: #1e293b !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(30, 41, 59, 0.2);
+    }
+
+    /* CARDS & KPIS */
+    .card {
+      border: 1px solid var(--educ-border) !important;
+      border-radius: 16px !important;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04) !important;
+    }
+    .card-header {
+      border-bottom: 1px solid var(--educ-border);
+      border-radius: 16px 16px 0 0 !important;
+    }
+    .card-kpi {
+      background: #ffffff;
+      border: 1px solid var(--educ-border) !important;
+      border-left: 5px solid var(--educ-orange) !important;
+      border-radius: 16px !important;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04) !important;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-kpi:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.07) !important;
+    }
+    .card-kpi.gold { border-left-color: var(--educ-gold) !important; }
+    .card-kpi.danger { border-left-color: #dc2626 !important; }
+    .card-kpi.success { border-left-color: #059669 !important; }
+    .card-kpi.info { border-left-color: #0284c7 !important; }
+
+    /* TABELAS */
+    .table { margin-bottom: 0; }
+    .table thead th {
+      background: #f8fafc;
+      color: #475569;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      border-bottom: 1px solid var(--educ-border);
+      padding: 12px 14px;
+    }
+    .table tbody td {
+      padding: 12px 14px;
+      border-color: #f1f5f9;
+      vertical-align: middle;
+    }
+    .table-hover tbody tr:hover { background-color: #fffaf5; }
+
+    /* FORMULÁRIOS E MODAIS */
+    .form-control, .form-select {
+      border-radius: 10px;
+      border-color: #dbe2ea;
+      font-size: 0.9rem;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--educ-orange);
+      box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.13);
+    }
+    .modal-content {
+      border: none;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+    }
+    .modal-header { padding: 16px 22px; }
+    .modal-body { padding: 20px 22px; }
+    .modal-footer { padding: 14px 22px; background: #f8fafc; border-top: 1px solid var(--educ-border); }
+
+    /* COMPONENTES ESPECÍFICOS */
+    .timeline-item { border-left: 3px solid var(--educ-orange); padding-left: 16px; padding-bottom: 16px; position: relative; }
+    .timeline-item::before { content: ''; width: 12px; height: 12px; background: var(--educ-gold); border: 2px solid var(--educ-orange); border-radius: 50%; position: absolute; left: -7.5px; top: 4px; }
+    .alerta-prio-item { border-left: 4px solid #dc2626; background: #ffffff; border-radius: 12px; padding: 12px 16px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05); border: 1px solid #fee2e2; border-left-width: 4px; }
+    .alerta-prio-item.aviso { border-color: #fde68a; border-left-color: #f59e0b; }
+    pre.occ-box { white-space: pre-wrap; font-family: 'Jost', sans-serif; font-size: 0.86rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; max-height: 280px; overflow-y: auto; line-height: 1.45; }
+    .swal2-popup { border-radius: 18px !important; font-family: 'Jost', sans-serif !important; }
+    #loadingOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(244, 246, 249, 0.84);
+      backdrop-filter: blur(3px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+    }
+    .page-wrap { max-width: 1440px; margin: 0 auto; }
+    .callout-info-educ {
+      background: linear-gradient(135deg, #fff9f2 0%, #fffdf7 100%);
+      border: 1px solid #fed7aa;
+      border-left: 5px solid var(--educ-orange);
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 0.88rem;
+    }
+
+    .code-box { font-family: 'Consolas', monospace; font-size: 1.45rem; letter-spacing: 2.5px; background: #fff7ed; border: 2px dashed #ff6b00; color: #b84a00; padding: 12px 22px; border-radius: 14px; display: inline-block; font-weight: 700; }
+    .choice-btn { border: 1.5px solid #dbe2ea; background: #ffffff; color: #334155; font-weight: 600; border-radius: 12px; padding: 11px 16px; transition: all .18s ease; cursor: pointer; }
+    .choice-btn:hover { border-color: #fdba74; background: #fffaf5; }
+    .choice-btn.active-sim { border-color: #059669; background: #ecfdf5; color: #065f46; box-shadow: 0 0 0 3px rgba(5,150,105,0.12); }
+    .choice-btn.active-nao { border-color: #ff6b00; background: #fff3eb; color: #9a3412; box-shadow: 0 0 0 3px rgba(255,107,0,0.12); }
+    .modal-body-scroll { max-height: 68vh; overflow-y: auto; }
+</style>
+</head>
+<body>
+<div id="loadingOverlay">
+  <div class="text-center bg-white p-4 rounded-4 shadow-sm border">
+    <div class="spinner-border" style="color:var(--educ-orange);width:2.8rem;height:2.8rem;" role="status"></div>
+    <p class="mt-3 mb-0 fw-semibold text-secondary" id="loadingText">Notificando a Secretaria...</p>
+  </div>
+</div>
+
+<nav class="navbar navbar-expand-lg navbar-educ">
+  <div class="container-fluid page-wrap px-3 px-md-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="d-flex align-items-center gap-3">
+      <div class="brand-logo-box"><img src="data:image/png;base64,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" alt="Educ"></div>
+      <div>
+        <div class="brand-title"><i class="fa-solid fa-briefcase me-1 text-warning"></i>Gerência Comercial</div>
+        <div class="brand-sub">Lançamento de Matrículas, Protocolos de Entrega &amp; Devoluções</div>
+      </div>
+    </div>
+    <div class="d-flex align-items-center flex-wrap gap-2">
+      <a id="btnVoltarAdmin" href="admin.html" class="btn-nav-switch d-none"><i class="fa-solid fa-crown me-1 text-warning"></i>Voltar ao Master</a>
+      <div class="user-chip d-none d-sm-block">
+        <div id="navUserName" class="fw-bold small text-dark"></div>
+        <span id="navUserPerfil" class="badge bg-dark" style="font-size:.66rem;"></span>
+      </div>
+      <button class="btn-sair-nav" onclick="EducAPI.logout()"><i class="fa-solid fa-power-off me-1"></i>Sair</button>
+    </div>
+  </div>
+</nav>
+
+<div class="container-fluid page-wrap px-3 px-md-4 py-4">
+  <div id="alertaDevolucoes" class="alert alert-danger d-none align-items-center justify-content-between mb-4 shadow-sm rounded-4 border-0 border-start border-4 border-danger">
+    <div>
+      <i class="fa-solid fa-bell fa-shake me-2"></i>
+      <strong>Atenção Gerência Comercial:</strong> existem <span id="qtdDev">0</span> matrícula(s) devolvida(s) pela Secretaria com prazo de <strong>24 horas</strong> para correção!
+    </div>
+    <button class="btn btn-sm btn-danger fw-semibold rounded-3" onclick="filtrarDevolvidas()">Ver devolvidas</button>
+  </div>
+
+  <ul class="nav nav-pills mb-4 gap-2" id="comNav">
+    <li class="nav-item">
+      <button class="nav-link active" id="btnComMat" onclick="trocarAbaComercial('tabMatriculas', this)">
+        <i class="fa-solid fa-file-signature me-1"></i>1. Matrículas &amp; Entregas <span id="badgeQtdFila" class="badge bg-dark ms-1">0</span>
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" id="btnComPV" onclick="trocarAbaComercial('tabHistoricoPV', this)">
+        <i class="fa-solid fa-headset me-1"></i>2. Histórico de Pós-Vendas <span id="badgeQtdPV" class="badge bg-dark ms-1">0</span>
+      </button>
+    </li>
+  </ul>
+
+  <!-- ABA 1: MATRÍCULAS E ENTREGAS -->
+  <section id="tabMatriculas" class="com-tab">
+    <div class="row g-3 mb-4" id="kpiRow"></div>
+
+    <div class="card mb-4">
+      <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2 px-4 py-3">
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-educ" onclick="abrirModalCadastro()"><i class="fa-solid fa-plus me-1"></i>Nova Matrícula (Salvar p/ Entrega)</button>
+          <button class="btn btn-outline-danger fw-semibold rounded-3" onclick="abrirModalRelatorioComercial('COMERCIAL')"><i class="fa-solid fa-file-pdf me-1"></i>Gerar Relatório em PDF</button>
+          <button class="btn btn-outline-secondary rounded-3" onclick="carregarComercial()" title="Atualizar"><i class="fa-solid fa-rotate"></i></button>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <input type="text" id="filtroBusca" class="form-control form-control-sm" style="width:240px;" placeholder="Buscar matrícula ou vendedor..." oninput="renderTabela()">
+          <select id="filtroStatus" class="form-select form-select-sm" style="width:255px;" onchange="renderTabela()">
+            <option value="">Todos em andamento</option>
+            <option value="CADASTRADA_COMERCIAL">Cadastrada (Aguard. Gerar Código)</option>
+            <option value="AGUARDANDO_RECEBIMENTO">Código Gerado — Aguard. Secretaria</option>
+            <option value="EM_CONFERENCIA">Em Conferência na Secretaria</option>
+            <option value="DEVOLVIDA_COMERCIAL">Devolvida (Corrigir em 24h)</option>
+            <option value="PENDENCIA_CORRIGIDA_COMERCIAL">Corrigida (Gerar Código Devolução)</option>
+            <option value="CORRIGIDA_AGUARDANDO_CONFERENCIA">Devolvida à Secretaria — Aguard. Receb.</option>
+            <option value="APROVADA">Aprovada — Aguard. Pós-Venda</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Matrícula / Competência</th>
+              <th>Taxa de Matrícula</th>
+              <th>Material Didático / Campanha</th>
+              <th>Status &amp; Prazos</th>
+              <th>Protocolo Ativo</th>
+              <th class="text-end">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyComercial"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 2: HISTÓRICO DE PÓS-VENDAS -->
+  <section id="tabHistoricoPV" class="com-tab d-none">
+    <div class="card mb-3">
+      <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2 px-4 py-3">
+        <div>
+          <h6 class="fw-bold mb-0"><i class="fa-solid fa-headset me-2 text-warning"></i>Histórico de Pós-Vendas Concluídos</h6>
+          <small class="text-muted">Matrículas finalizadas no Pós-Venda saem da fila operacional e ficam registradas aqui.</small>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-outline-danger btn-sm fw-semibold rounded-3" onclick="abrirModalRelatorioComercial('POS_VENDA')"><i class="fa-solid fa-file-pdf me-1"></i>Relatório PDF</button>
+          <input type="text" id="filtroBuscaPV" class="form-control form-control-sm" style="width:230px;" placeholder="Buscar matrícula, aluno ou colaborador..." oninput="renderHistoricoPV()">
+          <select id="filtroSitPV" class="form-select form-select-sm" style="width:190px;" onchange="renderHistoricoPV()">
+            <option value="">Todas as situações</option>
+            <option value="com pendências">Com pendências</option>
+            <option value="sem pendências">Sem pendências</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Matrícula / Aluno</th>
+              <th>Colaborador / Data</th>
+              <th>Situação</th>
+              <th>Divergências Apontadas</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyHistoricoPV"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL: CADASTRAR / EDITAR MATRÍCULA -->
+<div class="modal fade" id="modalCadastro" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header text-white" style="background:linear-gradient(135deg,#ff7e1a,#e05600);">
+        <h5 class="modal-title" id="cadModalTit"><i class="fa-solid fa-file-circle-plus me-2"></i>Lançar Matrícula para Entrega</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="formCadastro" novalidate onsubmit="salvarMatriculaComercial(event); return false;">
+        <input type="hidden" id="cadModoEdicao" value="">
+        <div class="modal-body modal-body-scroll">
+          <div class="row g-3 mb-3">
+            <div class="col-md-4"><label class="form-label fw-semibold small">Nº da Matrícula *</label><input type="text" id="cadMatId" class="form-control fw-bold" placeholder="Ex: 2020"></div>
+            <div class="col-md-4"><label class="form-label fw-semibold small">Data da Matrícula *</label><input type="date" id="cadDataMat" class="form-control"></div>
+            <div class="col-md-4"><label class="form-label fw-semibold small">Vendedor *</label><select id="cadVendedor" class="form-select"></select></div>
+          </div>
+
+          <div class="p-3 rounded-3 border bg-light mb-3">
+            <label class="form-label fw-bold mb-2 d-block">1. Houve Taxa de Matrícula? *</label>
+            <div class="d-flex gap-2 mb-3">
+              <button type="button" id="btnTaxaSim" class="choice-btn flex-fill" onclick="setTaxaHouve('SIM')"><i class="fa-solid fa-circle-check me-1"></i>Sim, houve taxa</button>
+              <button type="button" id="btnTaxaNao" class="choice-btn flex-fill" onclick="setTaxaHouve('NAO')"><i class="fa-solid fa-circle-xmark me-1"></i>Não houve taxa (Isento)</button>
+            </div>
+            <input type="hidden" id="cadTaxaHouve" value="">
+            <div id="boxTaxaDetalhes" class="d-none">
+              <div class="row g-2">
+                <div class="col-md-4">
+                  <label class="form-label small fw-semibold">Forma de Pagamento *</label>
+                  <select id="cadTaxaForma" class="form-select" onchange="aoMudarFormaTaxa()">
+                    <option value="">Selecione...</option><option value="PIX">Pix</option>
+                    <option value="CARTAO_CREDITO">Cartão de Crédito</option><option value="CARTAO_DEBITO">Cartão de Débito</option><option value="DINHEIRO">Dinheiro</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-semibold">Valor da Taxa (R$) *</label>
+                  <div class="input-group"><span class="input-group-text fw-semibold">R$</span><input type="text" id="cadTaxaValor" class="form-control fw-bold" placeholder="0,00" oninput="aplicarMascaraBRL(this)"></div>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-semibold">Tipo de Comprovante Anexado *</label>
+                  <select id="cadTaxaComprovante" class="form-select">
+                    <option value="">Selecione...</option>
+                    <option value="Via da Maquininha (Cartão)">Via da Maquininha (Cartão)</option>
+                    <option value="Comprovante Pix (Impresso/Digital)">Comprovante Pix (Impresso/Digital)</option>
+                    <option value="Recibo à mão (Dinheiro)">Recibo à mão (Dinheiro)</option>
+                    <option value="Outro Comprovante Anexado">Outro Comprovante Anexado</option>
+                  </select>
+                </div>
+              </div>
+              <div class="alert alert-info small py-2 mt-2 mb-0"><i class="fa-solid fa-paperclip me-1"></i><strong>Obrigatório:</strong> o comprovante da taxa deve ser entregue anexado à Secretaria para baixa.</div>
+              <div id="avisoTaxaDinheiro" class="alert alert-danger small py-2 mt-2 mb-0 d-none"><i class="fa-solid fa-money-bill-wave me-1"></i><strong>Pagamento em Dinheiro:</strong> entregue o valor em espécie + recibo à mão diretamente à Secretaria.</div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-3 border bg-light">
+            <label class="form-label fw-bold mb-2 d-block">2. Houve Venda de Material Didático? *</label>
+            <div class="d-flex gap-2 mb-3">
+              <button type="button" id="btnMatSim" class="choice-btn flex-fill" onclick="setMatHouve('SIM')"><i class="fa-solid fa-book me-1"></i>Sim, houve venda</button>
+              <button type="button" id="btnMatNao" class="choice-btn flex-fill" onclick="setMatHouve('NAO')"><i class="fa-solid fa-ban me-1"></i>Não houve venda de material didático</button>
+            </div>
+            <input type="hidden" id="cadMatHouve" value="">
+            <div id="boxMatVendaSim" class="d-none">
+              <div class="row g-2">
+                <div class="col-md-4">
+                  <label class="form-label small fw-semibold">Forma de Pagamento *</label>
+                  <select id="cadMatForma" class="form-select" onchange="aoMudarFormaMat()">
+                    <option value="">Selecione...</option><option value="PIX">Pix</option>
+                    <option value="CARTAO_CREDITO">Cartão de Crédito</option><option value="CARTAO_DEBITO">Cartão de Débito</option><option value="DINHEIRO">Dinheiro</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-semibold">Valor do Material (R$) *</label>
+                  <div class="input-group"><span class="input-group-text fw-semibold">R$</span><input type="text" id="cadMatValor" class="form-control fw-bold" placeholder="0,00" oninput="aplicarMascaraBRL(this)"></div>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-semibold">Comprovante Anexado *</label>
+                  <select id="cadMatComprovante" class="form-select">
+                    <option value="">Selecione...</option>
+                    <option value="Via da Maquininha (Cartão)">Via da Maquininha (Cartão)</option>
+                    <option value="Comprovante Pix (Impresso/Digital)">Comprovante Pix (Impresso/Digital)</option>
+                    <option value="Recibo à mão (Dinheiro)">Recibo à mão (Dinheiro)</option>
+                    <option value="Outro Comprovante Anexado">Outro Comprovante Anexado</option>
+                  </select>
+                </div>
+              </div>
+              <div class="alert alert-info small py-2 mt-2 mb-0"><i class="fa-solid fa-receipt me-1"></i>Entregue o comprovante do pagamento do material anexado junto com o contrato à Secretaria.</div>
+            </div>
+            <div id="boxMatVendaNao" class="d-none">
+              <label class="form-label small fw-semibold">Esta matrícula se enquadra em qual campanha? *</label>
+              <select id="cadMatCampanha" class="form-select"></select>
+              <div class="form-text">Campanhas são cadastradas pelo setor Administrativo/Pedagógico.</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-educ"><i class="fa-solid fa-floppy-disk me-1"></i>Salvar Matrícula</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CORRIGIR PENDÊNCIAS -->
+<div class="modal fade" id="modalCorrigir" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-warning text-dark">
+        <h5 class="modal-title fw-bold"><i class="fa-solid fa-wrench me-2"></i>Corrigir Pendências — Matrícula #<span id="corMatTit"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="formCorrigir" onsubmit="sinalizarCorrecaoComercial(event); return false;">
+        <input type="hidden" id="corMatId">
+        <div class="modal-body modal-body-scroll">
+          <div id="corMotivoBox" class="alert alert-danger small mb-3"></div>
+          <div id="corBlocoTaxa" class="p-3 rounded-3 border bg-light mb-3 d-none">
+            <h6 class="fw-bold small text-danger mb-2"><i class="fa-solid fa-money-bill me-1"></i>Ajustar Taxa de Matrícula</h6>
+            <div class="row g-2">
+              <div class="col-md-4"><label class="form-label small fw-semibold">Forma de Pagamento</label><select id="corTaxaForma" class="form-select form-select-sm"><option value="ISENTO">Isento</option><option value="PIX">Pix</option><option value="CARTAO_CREDITO">Cartão Crédito</option><option value="CARTAO_DEBITO">Cartão Débito</option><option value="DINHEIRO">Dinheiro</option></select></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Valor (R$)</label><input type="text" id="corTaxaValor" class="form-control form-control-sm" oninput="aplicarMascaraBRL(this)"></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Comprovante</label><input type="text" id="corTaxaComp" class="form-control form-control-sm"></div>
+            </div>
+          </div>
+          <div id="corBlocoMaterial" class="p-3 rounded-3 border bg-light mb-3 d-none">
+            <h6 class="fw-bold small text-danger mb-2"><i class="fa-solid fa-book me-1"></i>Ajustar Material Didático / Campanha</h6>
+            <div class="row g-2">
+              <div class="col-md-4"><label class="form-label small fw-semibold">Forma / Campanha</label><input type="text" id="corMatInfo" class="form-control form-control-sm"></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Valor (R$)</label><input type="text" id="corMatValor" class="form-control form-control-sm" oninput="aplicarMascaraBRL(this)"></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Comprovante</label><input type="text" id="corMatComp" class="form-control form-control-sm"></div>
+            </div>
+          </div>
+          <div id="corBlocoDocs" class="p-3 rounded-3 border bg-light mb-3 d-none">
+            <h6 class="fw-bold small text-danger mb-2"><i class="fa-solid fa-file-circle-check me-1"></i>Marque os itens regularizados:</h6>
+            <div id="corDocsLista" class="d-flex flex-column gap-1"></div>
+          </div>
+          <div class="p-3 rounded-3 border border-success bg-white mb-3">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="chkPendenciaCorrigida" required>
+              <label class="form-check-label fw-bold text-success" for="chkPendenciaCorrigida">Pendência corrigida — confirmo que todas as pendências apontadas foram regularizadas</label>
+            </div>
+            <div class="small text-muted mt-1">O código de devolução só será gerado quando você for entregar a documentação fisicamente à Secretaria.</div>
+          </div>
+          <div>
+            <label class="form-label small fw-semibold">Observação da correção (opcional)</label>
+            <textarea id="corNota" class="form-control form-control-sm" rows="2" placeholder="Ex: Xerox anexada e valor corrigido no contrato..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-educ"><i class="fa-solid fa-paper-plane me-1"></i>Sinalizar Correção à Secretaria</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: RELATÓRIO PDF -->
+<div class="modal fade" id="modalRelatorioPDF" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title"><i class="fa-solid fa-file-pdf me-2"></i>Gerar Relatório em PDF</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="relTipo">
+        <div class="row g-2">
+          <div class="col-6"><label class="form-label small fw-semibold">Data Inicial</label><input type="date" id="relDataIni" class="form-control form-control-sm"></div>
+          <div class="col-6"><label class="form-label small fw-semibold">Data Final</label><input type="date" id="relDataFim" class="form-control form-control-sm"></div>
+          <div class="col-6"><label class="form-label small fw-semibold">Matrícula</label><input type="text" id="relMat" class="form-control form-control-sm" placeholder="Opcional"></div>
+          <div class="col-6"><label class="form-label small fw-semibold">Nome do Aluno</label><input type="text" id="relAluno" class="form-control form-control-sm" placeholder="Opcional"></div>
+          <div class="col-6"><label class="form-label small fw-semibold">Vendedor / Colaborador</label><input type="text" id="relColab" class="form-control form-control-sm" placeholder="Opcional"></div>
+          <div class="col-6"><label class="form-label small fw-semibold">Situação / Status</label><select id="relStatus" class="form-select form-select-sm"></select></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-danger" onclick="exportarPDFComercial()"><i class="fa-solid fa-download me-1"></i>Baixar PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: LINHA DO TEMPO -->
+<div class="modal fade" id="modalTimeline" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bg-dark text-white">
+        <h5 class="modal-title"><i class="fa-solid fa-clock-rotate-left me-2"></i>Linha do Tempo — Matrícula #<span id="tlMat"></span></h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="tlBody"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const API_URL_FALLBACK = "https://script.google.com/macros/s/AKfycbxTRwVdeCH4NSC-B8LdB6d_awiQittBWj4gfGGGlGfc1POmUCXLyMviDIKonIPvjeVu/exec";
+
+  const EducNotify = {
+    toast(msg, icon = 'success') { Swal.fire({ toast: true, position: 'top-end', icon, title: msg, showConfirmButton: false, timer: 3200, timerProgressBar: true, background: '#ffffff', color: '#1f2937' }); },
+    info(titulo, texto, icon = 'info') { return Swal.fire({ icon, title: titulo, html: texto, confirmButtonText: 'Entendi', confirmButtonColor: '#ff6b00', width: 620 }); },
+    erro(titulo, texto) { return Swal.fire({ icon: 'error', title: titulo || 'Atenção', text: texto || '', confirmButtonText: 'Fechar', confirmButtonColor: '#dc3545' }); },
+    async confirmar(titulo, texto, btnOk = 'Confirmar', corOk = '#ff6b00') {
+      const r = await Swal.fire({ icon: 'question', title: titulo, html: texto, showCancelButton: true, confirmButtonText: btnOk, cancelButtonText: 'Cancelar', confirmButtonColor: corOk, cancelButtonColor: '#6c757d', reverseButtons: true });
+      return r.isConfirmed;
+    },
+    async alertaRetroativa(compLabel) {
+      const r = await Swal.fire({
+        icon: 'warning', title: 'ATENÇÃO! MATRÍCULA RETROATIVA',
+        html: `<p class="mb-2">Você está tentando registrar uma matrícula referente a um período anterior (<strong>${compLabel}</strong>) que já foi encerrado.</p><p class="fw-bold text-danger mb-0">Tem certeza de que deseja continuar?</p>`,
+        showCancelButton: true, confirmButtonText: 'Sim, continuar', cancelButtonText: 'Cancelar', confirmButtonColor: '#dc3545', cancelButtonColor: '#6c757d', allowOutsideClick: false
+      });
+      return r.isConfirmed;
+    },
+    async alertaObrigatorioCGD() {
+      const r = await Swal.fire({
+        icon: 'warning', title: 'ATENÇÃO! ATUALIZAÇÃO OBRIGATÓRIA NO CGD',
+        html: '<p class="mb-2">Toda correção ou alteração realizada nesta plataforma deverá ser atualizada também no sistema oficial da escola (<strong>CGD</strong>).</p><p class="fw-bold text-danger mb-0">É obrigatório registrar as informações corrigidas no CGD antes de prosseguir.</p>',
+        confirmButtonText: 'CIENTE, AVANÇAR', showCancelButton: true, cancelButtonText: 'Voltar', confirmButtonColor: '#ff6b00', cancelButtonColor: '#6c757d', allowOutsideClick: false
+      });
+      return r.isConfirmed;
+    }
+  };
+
+  function isPVFinalizado(m) { return Boolean(m && m.pos_venda_status && m.pos_venda_status !== 'NAO_INICIADO'); }
+
+  function obterCompetenciaInfo(iso) {
+    if (!iso) return { label: '-', atrasadoMes: false };
+    const p = String(iso).split('T')[0].split('-');
+    if (p.length < 2) return { label: '-', atrasadoMes: false };
+    const ano = Number(p[0]), mes = Number(p[1]);
+    const hoje = new Date(), anoAtual = hoje.getFullYear(), mesAtual = hoje.getMonth() + 1;
+    return { label: `${String(mes).padStart(2,'0')}/${ano}`, atrasadoMes: (ano < anoAtual) || (ano === anoAtual && mes < mesAtual) };
+  }
+
+  function aplicarMascaraBRL(input) {
+    let digits = String(input.value || '').replace(/\D/g, '');
+    if (!digits) { input.value = ''; return; }
+    digits = digits.slice(0, 9);
+    input.value = (parseInt(digits, 10) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function parseBRL(str) { return !str ? 0 : (parseFloat(String(str).replace(/[^\d,]/g, '').replace(',', '.')) || 0); }
+  function formatarFormaPagamento(cod) {
+    const map = { PIX: 'Pix', CARTAO_CREDITO: 'Cartão de Crédito', CARTAO_DEBITO: 'Cartão de Débito', CARTAO: 'Cartão', DINHEIRO: 'Dinheiro', ISENTO: 'Isento' };
+    return map[cod] || cod || '-';
+  }
+  function obterUrlServidor() { return (localStorage.getItem('educ_api_url') || API_URL_FALLBACK).trim(); }
+
+  const EducAPI = {
+    getToken() { return sessionStorage.getItem('educ_token'); },
+    getUser() { try { return JSON.parse(sessionStorage.getItem('educ_user') || 'null'); } catch (e) { return null; } },
+    logout() { sessionStorage.clear(); window.location.href = 'index.html'; },
+    routeByPerfil(perfil) { return perfil === 'ADMIN' ? 'admin.html' : (perfil === 'SECRETARIA' ? 'secretaria.html' : (perfil === 'COMERCIAL' ? 'comercial.html' : 'index.html')); },
+    requireAuth(perfisPermitidos) {
+      const token = this.getToken(), user = this.getUser();
+      if (!token || !user || !obterUrlServidor()) { window.location.href = 'index.html'; return null; }
+      if (perfisPermitidos && !perfisPermitidos.includes(user.perfil)) { window.location.href = this.routeByPerfil(user.perfil); return null; }
+      const labels = { ADMIN: 'ADMINISTRATIVO / PEDAGÓGICO', SECRETARIA: 'SECRETARIA DA ESCOLA', COMERCIAL: 'GERÊNCIA COMERCIAL' };
+      document.getElementById('navUserName').textContent = user.nome;
+      document.getElementById('navUserPerfil').textContent = labels[user.perfil] || user.perfil;
+      return user;
+    },
+    toggleLoading(show, msg) {
+      const el = document.getElementById('loadingOverlay');
+      if (msg) document.getElementById('loadingText').textContent = msg;
+      if (el) el.style.display = show ? 'flex' : 'none';
+    },
+    async call(payload, loadingMsg) {
+      const url = obterUrlServidor();
+      if (!url) { window.location.href = 'index.html'; return null; }
+      this.toggleLoading(true, loadingMsg || 'Sincronizando...');
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 18000);
+      try {
+        const resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ token: this.getToken() }, payload)), signal: controller.signal });
+        const texto = await resp.text();
+        let data;
+        try { data = JSON.parse(texto); } catch (err) { throw new Error('Resposta inválida do Google Apps Script.'); }
+        if (data.authError) { await EducNotify.erro('Sessão encerrada', data.msg); this.logout(); return null; }
+        return data;
+      } catch (err) {
+        if (err.name === 'AbortError') EducNotify.erro('Tempo esgotado', 'O servidor Google demorou mais de 18s para responder.');
+        else EducNotify.erro('Falha de comunicação', err.message);
+        return null;
+      } finally { clearTimeout(timer); this.toggleLoading(false); }
+    }
+  };
+
+  function esc(str) { return String(str == null ? '' : str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+  function fmtDH(iso) { if (!iso) return '-'; const d = new Date(iso); return isNaN(d.getTime()) ? String(iso) : d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); }
+  function fmtDataBR(isoDate) { if (!isoDate) return '-'; const p = String(isoDate).split('T')[0].split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : String(isoDate); }
+  function copiarTexto(texto, label = 'Copiado para a área de transferência!') { navigator.clipboard.writeText(texto || ''); EducNotify.toast(label, 'success'); }
+
+  function badgeStatus(st) {
+    const map = {
+      CADASTRADA_COMERCIAL: ['bg-light text-dark border border-warning', 'Cadastrada (Gerar Código)'],
+      AGUARDANDO_RECEBIMENTO: ['bg-secondary', 'Aguardando Secretaria'],
+      EM_CONFERENCIA: ['bg-info text-dark', 'Recebida — Em Conferência'],
+      DEVOLVIDA_COMERCIAL: ['bg-danger', 'Devolvida ao Comercial (24h)'],
+      PENDENCIA_CORRIGIDA_COMERCIAL: ['bg-warning text-dark', 'Correção Sinalizada (Gerar Código)'],
+      CORRIGIDA_AGUARDANDO_CONFERENCIA: ['bg-primary', 'Devolvida — Aguard. Secretaria'],
+      APROVADA: ['bg-success', 'Conferência Aprovada (Aguard. Pós-Venda)']
+    };
+    const [cls, txt] = map[st] || ['bg-dark', st || '-'];
+    return `<span class="badge ${cls}">${txt}</span>`;
+  }
+
+  function renderPrazosHtml(m) {
+    const agora = Date.now(); let html = '';
+    const comp = obterCompetenciaInfo(m.data_matricula || m.data_cadastro);
+    if (comp.atrasadoMes && !isPVFinalizado(m)) html += `<div class="small text-danger fw-bold" style="font-size:.73rem;"><i class="fa-solid fa-calendar-xmark me-1"></i>FORA DO PRAZO (Comp: ${comp.label})</div>`;
+    if (m.status_atual === 'EM_CONFERENCIA' && m.prazo_conferencia_24h) {
+      const h = Math.round((new Date(m.prazo_conferencia_24h).getTime() - agora) / 3600000);
+      html += `<div class="small ${h < 0 ? 'text-danger fw-bold' : 'text-muted'}" style="font-size:.73rem;"><i class="fa-regular fa-clock me-1"></i>${h < 0 ? 'Conferência 24h vencida!' : 'Restam ' + h + 'h p/ conferir'}</div>`;
+    }
+    if (m.status_atual === 'DEVOLVIDA_COMERCIAL' && m.prazo_correcao_24h) {
+      const h = Math.round((new Date(m.prazo_correcao_24h).getTime() - agora) / 3600000);
+      html += `<div class="small ${h < 0 ? 'text-danger fw-bold' : 'text-muted'}" style="font-size:.73rem;"><i class="fa-solid fa-hourglass-half me-1"></i>${h < 0 ? 'Prazo 24h Comercial vencido!' : 'Comercial: restam ' + h + 'h'}</div>`;
+    }
+    return html;
+  }
+
+  async function abrirTimelineCompartilhada(matId) {
+    const res = await EducAPI.call({ action: 'timeline', matricula_id: matId }, 'Carregando Linha do Tempo...');
+    if (!res || !res.ok) return;
+    document.getElementById('tlMat').textContent = matId;
+    document.getElementById('tlBody').innerHTML = (res.eventos || []).map(ev => `
+      <div class="timeline-item">
+        <div class="d-flex justify-content-between"><strong class="text-dark">${esc(String(ev.acao || '').replace(/_/g, ' '))}</strong><span class="small text-muted">${fmtDH(ev.data_hora)}</span></div>
+        <div class="small text-secondary mb-1"><i class="fa-solid fa-user me-1"></i>${esc(ev.usuario_nome)} <span class="badge bg-light text-dark border ms-1">${esc(ev.setor || '')}</span></div>
+        <div class="small bg-light p-2 rounded border">${esc(ev.detalhes)}</div>
+      </div>`).join('') || '<p class="text-muted">Nenhum evento registrado ainda.</p>';
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalTimeline')).show();
+  }
+
+  function exibirProtocoloBonito(titulo, subtitulo, codigo) {
+    Swal.fire({
+      icon: 'success', title: titulo,
+      html: `<p class="small text-muted mb-3">${subtitulo}</p><div class="mb-3"><span class="code-box">${esc(codigo)}</span></div>`,
+      showCancelButton: true, confirmButtonText: '<i class="fa-regular fa-copy me-1"></i>Copiar Código', cancelButtonText: 'Fechar',
+      confirmButtonColor: '#ff6b00', cancelButtonColor: '#6c757d'
+    }).then(r => { if (r.isConfirmed) copiarTexto(codigo, 'Código ' + codigo + ' copiado!'); });
+  }
+
+  const LABELS_PENDENCIAS = {
+    taxa: 'Taxa de Matrícula e Comprovante', material: 'Material Didático / Campanha',
+    rg_cpf: 'Documento CPF (Titular e Aluno)', endereco: 'Comprovante de Endereço (Titular e Aluno)',
+    mensalidades: 'Quantidade de Mensalidades e Vencimentos', prazo_curso: 'Prazo do Curso e Matriz de Disciplinas'
+  };
+
+  let MATRICULAS = [], METRICAS = {}, VENDEDORES = [], CAMPANHAS = [], POS_VENDAS = [];
+  let COR_ITENS_ATUAIS = [], COR_MAT_ATUAL = null;
+  const USER = EducAPI.requireAuth(['COMERCIAL', 'ADMIN']);
+
+  if (USER) {
+    if (USER.perfil === 'ADMIN') document.getElementById('btnVoltarAdmin').classList.remove('d-none');
+    carregarComercial();
+  }
+
+  function trocarAbaComercial(tabId, btn) {
+    document.querySelectorAll('.com-tab').forEach(s => s.classList.add('d-none'));
+    document.getElementById(tabId).classList.remove('d-none');
+    document.querySelectorAll('#comNav .nav-link').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  async function carregarComercial() {
+    const res = await EducAPI.call({ action: 'bootstrap' });
+    if (!res || !res.ok) return;
+    MATRICULAS = res.matriculas || [];
+    METRICAS = res.metricas || {};
+    VENDEDORES = (res.vendedores || []).filter(v => v.ativo);
+    CAMPANHAS = (res.campanhas || []).filter(c => c.ativo);
+    POS_VENDAS = res.pos_vendas || [];
+    document.getElementById('badgeQtdFila').textContent = MATRICULAS.filter(m => !isPVFinalizado(m)).length;
+    document.getElementById('badgeQtdPV').textContent = POS_VENDAS.length;
+    popularSelectsComercial();
+    renderKPIs();
+    renderTabela();
+    renderHistoricoPV();
+  }
+
+  function popularSelectsComercial() {
+    document.getElementById('cadVendedor').innerHTML = '<option value="">Selecione o vendedor...</option>' +
+      VENDEDORES.map(v => `<option value="${esc(v.nome)}">${esc(v.codigo ? v.codigo + ' — ' : '')}${esc(v.nome)}</option>`).join('');
+    document.getElementById('cadMatCampanha').innerHTML = '<option value="">Selecione a campanha...</option>' +
+      CAMPANHAS.map(c => `<option value="${esc(c.nome)}" data-suporte="${c.exige_suporte_site ? '1' : '0'}">${esc(c.nome)}${c.exige_suporte_site ? ' (Suporte Site)' : ''}</option>`).join('');
+  }
+
+  function renderKPIs() {
+    const dev = METRICAS.devolvidas || 0;
+    const alerta = document.getElementById('alertaDevolucoes');
+    if (dev > 0) { document.getElementById('qtdDev').textContent = dev; alerta.classList.remove('d-none'); alerta.classList.add('d-flex'); }
+    else { alerta.classList.add('d-none'); alerta.classList.remove('d-flex'); }
+    const cards = [
+      { label: 'Aguard. Gerar Código', val: METRICAS.cadastradas || 0, cls: 'info', icon: 'fa-key' },
+      { label: 'Na Secretaria (Conferência)', val: (METRICAS.aguardando_recebimento || 0) + (METRICAS.em_conferencia || 0), cls: 'gold', icon: 'fa-clipboard-check' },
+      { label: 'Devolvidas (24h)', val: dev, cls: 'danger', icon: 'fa-triangle-exclamation' },
+      { label: 'Concluídas (Pós-Venda)', val: POS_VENDAS.length, cls: 'success', icon: 'fa-circle-check' }
+    ];
+    document.getElementById('kpiRow').innerHTML = cards.map(c => `
+      <div class="col-6 col-md-3">
+        <div class="card card-kpi ${c.cls} p-3 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="small text-muted fw-semibold">${c.label}</span>
+            <i class="fa-solid ${c.icon} text-muted opacity-50"></i>
+          </div>
+          <div class="fs-3 fw-bold text-dark">${c.val}</div>
+        </div>
+      </div>`).join('');
+  }
+
+  function filtrarDevolvidas() {
+    trocarAbaComercial('tabMatriculas', document.getElementById('btnComMat'));
+    document.getElementById('filtroStatus').value = 'DEVOLVIDA_COMERCIAL';
+    renderTabela();
+  }
+
+  function renderTabela() {
+    const q = document.getElementById('filtroBusca').value.trim().toLowerCase();
+    const st = document.getElementById('filtroStatus').value;
+    const peso = { DEVOLVIDA_COMERCIAL: 1, PENDENCIA_CORRIGIDA_COMERCIAL: 2, CADASTRADA_COMERCIAL: 3, AGUARDANDO_RECEBIMENTO: 4, CORRIGIDA_AGUARDANDO_CONFERENCIA: 4, EM_CONFERENCIA: 5, APROVADA: 6 };
+
+    const lista = MATRICULAS.filter(m => {
+      if (isPVFinalizado(m)) return false;
+      const txt = `${m.matricula_id} ${m.vendedor_venda} ${m.material_campanha}`.toLowerCase();
+      return (!q || txt.includes(q)) && (!st || m.status_atual === st);
+    }).sort((a, b) => {
+      const pDiff = (peso[a.status_atual] || 9) - (peso[b.status_atual] || 9);
+      if (pDiff !== 0) return pDiff;
+      return new Date(a.data_entrega || a.data_cadastro || 0).getTime() - new Date(b.data_entrega || b.data_cadastro || 0).getTime();
+    });
+
+    const tb = document.getElementById('tbodyComercial');
+    if (!lista.length) { tb.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Nenhuma matrícula pendente na fila operacional.</td></tr>'; return; }
+
+    tb.innerHTML = lista.map(m => {
+      const comp = obterCompetenciaInfo(m.data_matricula || m.data_cadastro);
+      const taxaTxt = (m.taxa_houve === 'SIM' || (m.taxa_forma && m.taxa_forma !== 'ISENTO'))
+        ? `<strong>${formatarFormaPagamento(m.taxa_forma)}</strong> — R$ ${esc(m.taxa_valor || '0,00')}<div class="text-muted" style="font-size:.73rem;"><i class="fa-solid fa-paperclip me-1"></i>${esc(m.taxa_comprovante || 'Comprovante')}</div>`
+        : '<span class="text-muted">Sem taxa (Isento)</span>';
+      const matTxt = (m.material_houve === 'SIM' || m.material_comprovante === 'SIM')
+        ? `<strong>${formatarFormaPagamento(m.material_forma)}</strong> — R$ ${esc(m.material_valor || '0,00')}<div class="text-muted" style="font-size:.73rem;"><i class="fa-solid fa-paperclip me-1"></i>${esc(m.material_comprovante || 'Comprovante')}</div>`
+        : `<span class="badge bg-warning text-dark">Campanha: ${esc(m.material_campanha || m.material_tipo || 'Sem venda')}</span>`;
+      const proto = m.protocolo_ativo
+        ? `<div class="d-flex align-items-center gap-1"><span class="badge bg-warning text-dark font-monospace">${esc(m.protocolo_ativo.codigo)}</span><button class="btn btn-sm btn-link p-0 text-dark" onclick="copiarTexto('${esc(m.protocolo_ativo.codigo)}', 'Código copiado!')" title="Copiar"><i class="fa-regular fa-copy"></i></button></div><div class="small text-muted" style="font-size:.7rem;">${m.protocolo_ativo.tipo}</div>`
+        : '<span class="text-muted small">—</span>';
+
+      let btns = '';
+      if (m.status_atual === 'CADASTRADA_COMERCIAL') {
+        btns += `<button class="btn btn-sm btn-educ me-1" onclick="gerarCodigoEntrega('${esc(m.matricula_id)}')"><i class="fa-solid fa-key me-1"></i>Gerar Código</button>`;
+        btns += `<button class="btn btn-sm btn-outline-primary me-1" onclick="abrirModalCadastro('${esc(m.matricula_id)}')"><i class="fa-solid fa-pen"></i></button>`;
+        btns += `<button class="btn btn-sm btn-outline-danger me-1" onclick="excluirRascunho('${esc(m.matricula_id)}')"><i class="fa-solid fa-trash"></i></button>`;
+      }
+      if (m.status_atual === 'DEVOLVIDA_COMERCIAL') btns += `<button class="btn btn-sm btn-warning fw-semibold me-1" onclick="abrirModalCorrigir('${esc(m.matricula_id)}')"><i class="fa-solid fa-wrench me-1"></i>Corrigir</button>`;
+      if (m.status_atual === 'PENDENCIA_CORRIGIDA_COMERCIAL') btns += `<button class="btn btn-sm btn-educ me-1" onclick="gerarCodigoDevolucao('${esc(m.matricula_id)}')"><i class="fa-solid fa-key me-1"></i>Gerar Código de Devolução</button>`;
+      btns += `<button class="btn btn-sm btn-outline-dark me-1" onclick="verDetalhesComercial('${esc(m.matricula_id)}')"><i class="fa-solid fa-eye"></i></button>`;
+      btns += `<button class="btn btn-sm btn-outline-secondary" onclick="abrirTimelineCompartilhada('${esc(m.matricula_id)}')"><i class="fa-solid fa-clock-rotate-left"></i></button>`;
+
+      return `
+        <tr>
+          <td class="fw-bold">#${esc(m.matricula_id)}
+            <span class="badge ${comp.atrasadoMes ? 'bg-danger' : 'bg-light text-dark border'} ms-1" style="font-size:.68rem;">Comp: ${comp.label}</span>
+            <div class="small fw-normal text-primary"><i class="fa-solid fa-user-tie me-1"></i>${esc(m.vendedor_venda || m.vendedor_nome || '-')}</div>
+            <div class="small text-muted" style="font-size:.72rem;">${m.data_entrega ? 'Entregue: ' + fmtDH(m.data_entrega) : 'Salva: ' + fmtDH(m.data_cadastro || m.atualizado_em)}</div>
+          </td>
+          <td class="small">${taxaTxt}</td>
+          <td class="small">${matTxt}</td>
+          <td>${badgeStatus(m.status_atual)}${renderPrazosHtml(m)}</td>
+          <td>${proto}</td>
+          <td class="text-end text-nowrap">${btns}</td>
+        </tr>`;
+    }).join('');
+  }
+
+  function renderHistoricoPV() {
+    const q = document.getElementById('filtroBuscaPV').value.trim().toLowerCase();
+    const sit = document.getElementById('filtroSitPV').value.toLowerCase();
+    const lista = POS_VENDAS.filter(p => {
+      const txt = `${p.matricula_id} ${p.aluno_nome} ${p.responsavel_atendimento}`.toLowerCase();
+      const st = String(p.status_pv || '').toLowerCase();
+      return (!q || txt.includes(q)) && (!sit || st.includes(sit));
+    });
+    const tb = document.getElementById('tbodyHistoricoPV');
+    if (!lista.length) { tb.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">Nenhum pós-venda registrado ainda.</td></tr>'; return; }
+
+    tb.innerHTML = lista.map(p => {
+      const temPend = String(p.status_pv || '').toLowerCase().includes('com pendências');
+      let divsHtml = '';
+      try {
+        const divs = JSON.parse(p.divergencias_json || '[]');
+        if (Array.isArray(divs) && divs.length) divsHtml = '<ul class="mb-0 ps-3 text-danger small">' + divs.map(d => `<li><strong>${esc(d.label || d.item)}:</strong> ${esc(d.correto || d.nota || '')}</li>`).join('') + '</ul>';
+      } catch (e) {}
+      return `
+        <tr>
+          <td class="fw-bold">#${esc(p.matricula_id)}<div class="small fw-normal text-dark">${esc(p.aluno_nome)}</div><div class="small text-muted">${esc(p.curso_nome || '-')}</div></td>
+          <td class="small"><strong>${esc(p.responsavel_atendimento || '-')}</strong><div class="text-muted">${fmtDH(p.data_hora_pv)}</div></td>
+          <td><span class="badge ${temPend ? 'bg-danger' : 'bg-success'}">${esc(p.status_pv || 'Concluído')}</span></td>
+          <td class="small">${divsHtml || '<span class="text-success">Nenhuma divergência apontada.</span>'}</td>
+        </tr>`;
+    }).join('');
+  }
+
+  function abrirModalCadastro(matIdEditar = '') {
+    document.getElementById('formCadastro').reset();
+    document.getElementById('cadTaxaHouve').value = '';
+    document.getElementById('cadMatHouve').value = '';
+    ['btnTaxaSim','btnTaxaNao','btnMatSim','btnMatNao'].forEach(id => document.getElementById(id).className = 'choice-btn flex-fill');
+    ['boxTaxaDetalhes','boxMatVendaSim','boxMatVendaNao','avisoTaxaDinheiro'].forEach(id => document.getElementById(id).classList.add('d-none'));
+
+    if (matIdEditar) {
+      const m = MATRICULAS.find(x => String(x.matricula_id) === String(matIdEditar));
+      if (!m) return;
+      document.getElementById('cadModoEdicao').value = '1';
+      document.getElementById('cadModalTit').innerHTML = '<i class="fa-solid fa-pen me-2"></i>Editar Matrícula #' + esc(matIdEditar);
+      document.getElementById('cadMatId').value = m.matricula_id;
+      document.getElementById('cadMatId').readOnly = true;
+      document.getElementById('cadDataMat').value = m.data_matricula ? String(m.data_matricula).split('T')[0] : new Date().toISOString().split('T')[0];
+      document.getElementById('cadVendedor').value = m.vendedor_venda || '';
+      setTaxaHouve(m.taxa_houve === 'SIM' ? 'SIM' : 'NAO');
+      if (m.taxa_houve === 'SIM') {
+        document.getElementById('cadTaxaForma').value = m.taxa_forma || '';
+        document.getElementById('cadTaxaValor').value = m.taxa_valor || '';
+        document.getElementById('cadTaxaComprovante').value = m.taxa_comprovante || '';
+        aoMudarFormaTaxa();
+      }
+      setMatHouve(m.material_houve === 'SIM' ? 'SIM' : 'NAO');
+      if (m.material_houve === 'SIM') {
+        document.getElementById('cadMatForma').value = m.material_forma || '';
+        document.getElementById('cadMatValor').value = m.material_valor || '';
+        document.getElementById('cadMatComprovante').value = m.material_comprovante || '';
+      } else document.getElementById('cadMatCampanha').value = m.material_campanha || '';
+    } else {
+      document.getElementById('cadModoEdicao').value = '';
+      document.getElementById('cadModalTit').innerHTML = '<i class="fa-solid fa-file-circle-plus me-2"></i>Lançar Matrícula para Entrega';
+      document.getElementById('cadMatId').readOnly = false;
+      document.getElementById('cadDataMat').value = new Date().toISOString().split('T')[0];
+    }
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCadastro')).show();
+  }
+
+  function setTaxaHouve(val) {
+    document.getElementById('cadTaxaHouve').value = val;
+    document.getElementById('btnTaxaSim').className = 'choice-btn flex-fill' + (val === 'SIM' ? ' active-sim' : '');
+    document.getElementById('btnTaxaNao').className = 'choice-btn flex-fill' + (val === 'NAO' ? ' active-nao' : '');
+    document.getElementById('boxTaxaDetalhes').classList.toggle('d-none', val !== 'SIM');
+  }
+  function aoMudarFormaTaxa() {
+    const f = document.getElementById('cadTaxaForma').value;
+    document.getElementById('avisoTaxaDinheiro').classList.toggle('d-none', f !== 'DINHEIRO');
+    const comp = document.getElementById('cadTaxaComprovante');
+    if (f === 'PIX') comp.value = 'Comprovante Pix (Impresso/Digital)';
+    else if (f === 'CARTAO_CREDITO' || f === 'CARTAO_DEBITO') comp.value = 'Via da Maquininha (Cartão)';
+    else if (f === 'DINHEIRO') comp.value = 'Recibo à mão (Dinheiro)';
+  }
+  function setMatHouve(val) {
+    document.getElementById('cadMatHouve').value = val;
+    document.getElementById('btnMatSim').className = 'choice-btn flex-fill' + (val === 'SIM' ? ' active-sim' : '');
+    document.getElementById('btnMatNao').className = 'choice-btn flex-fill' + (val === 'NAO' ? ' active-nao' : '');
+    document.getElementById('boxMatVendaSim').classList.toggle('d-none', val !== 'SIM');
+    document.getElementById('boxMatVendaNao').classList.toggle('d-none', val !== 'NAO');
+  }
+  function aoMudarFormaMat() {
+    const f = document.getElementById('cadMatForma').value;
+    const comp = document.getElementById('cadMatComprovante');
+    if (f === 'PIX') comp.value = 'Comprovante Pix (Impresso/Digital)';
+    else if (f === 'CARTAO_CREDITO' || f === 'CARTAO_DEBITO') comp.value = 'Via da Maquininha (Cartão)';
+    else if (f === 'DINHEIRO') comp.value = 'Recibo à mão (Dinheiro)';
+  }
+
+  async function salvarMatriculaComercial(e) {
+    if (e) e.preventDefault();
+    const matId = document.getElementById('cadMatId').value.trim();
+    const dataMat = document.getElementById('cadDataMat').value;
+    const vend = document.getElementById('cadVendedor').value;
+    const taxaH = document.getElementById('cadTaxaHouve').value;
+    const matH = document.getElementById('cadMatHouve').value;
+
+    if (!matId) return EducNotify.erro('Campo obrigatório', 'O campo Nº da Matrícula está vazio. Preencha para continuar.');
+    if (!dataMat) return EducNotify.erro('Data não informada', 'Informe a Data da Matrícula para continuar.');
+    if (!vend) return EducNotify.erro('Campo obrigatório', 'Selecione o Vendedor que realizou a venda para continuar.');
+    if (!taxaH) return EducNotify.erro('Campo obrigatório', 'Informe se houve Taxa de Matrícula (Sim ou Não).');
+    if (taxaH === 'SIM') {
+      if (!document.getElementById('cadTaxaForma').value) return EducNotify.erro('Campo obrigatório', 'Selecione a Forma de Pagamento da Taxa.');
+      if (!parseBRL(document.getElementById('cadTaxaValor').value)) return EducNotify.erro('Campo obrigatório', 'Informe o Valor da Taxa em R$.');
+      if (!document.getElementById('cadTaxaComprovante').value) return EducNotify.erro('Campo obrigatório', 'Selecione o Tipo de Comprovante da Taxa.');
+    }
+    if (!matH) return EducNotify.erro('Campo obrigatório', 'Informe se houve Venda de Material Didático (Sim ou Não).');
+    if (matH === 'SIM') {
+      if (!document.getElementById('cadMatForma').value) return EducNotify.erro('Campo obrigatório', 'Selecione a Forma de Pagamento do Material.');
+      if (!parseBRL(document.getElementById('cadMatValor').value)) return EducNotify.erro('Campo obrigatório', 'Informe o Valor do Material em R$.');
+      if (!document.getElementById('cadMatComprovante').value) return EducNotify.erro('Campo obrigatório', 'Selecione o Comprovante do Material.');
+    } else if (!document.getElementById('cadMatCampanha').value) {
+      return EducNotify.erro('Campanha obrigatória', 'Selecione em qual campanha esta matrícula se enquadra.');
+    }
+
+    const comp = obterCompetenciaInfo(dataMat);
+    if (comp.atrasadoMes) {
+      const okRetro = await EducNotify.alertaRetroativa(comp.label);
+      if (!okRetro) return;
+    }
+
+    const selCamp = document.getElementById('cadMatCampanha');
+    const optCamp = selCamp.options[selCamp.selectedIndex];
+    const res = await EducAPI.call({
+      action: 'salvar_matricula_comercial', modo_edicao: document.getElementById('cadModoEdicao').value === '1',
+      matricula_id: matId, data_matricula: dataMat, vendedor_venda: vend, taxa_houve: taxaH,
+      taxa_forma: document.getElementById('cadTaxaForma').value, taxa_valor: document.getElementById('cadTaxaValor').value, taxa_comprovante: document.getElementById('cadTaxaComprovante').value,
+      material_houve: matH, material_forma: document.getElementById('cadMatForma').value, material_valor: document.getElementById('cadMatValor').value,
+      material_comprovante: document.getElementById('cadMatComprovante').value, material_campanha: selCamp.value,
+      material_alerta_suporte: (matH === 'NAO' && optCamp && optCamp.dataset.suporte === '1')
+    }, 'Salvando matrícula...');
+
+    if (!res) return;
+    if (!res.ok) return EducNotify.erro('Não foi possível salvar', res.msg);
+    bootstrap.Modal.getInstance(document.getElementById('modalCadastro')).hide();
+    await carregarComercial();
+
+    const msgMateriais = matH === 'SIM'
+      ? 'O vendedor deve registrar no <strong>sistema de materiais</strong> que <strong>HOUVE VENDA</strong> de material didático para esta matrícula.'
+      : 'O vendedor deve registrar no <strong>sistema de materiais</strong> que <strong>NÃO HOUVE VENDA</strong> de material didático para esta matrícula.';
+    Swal.fire({
+      icon: 'warning', title: 'Matrícula Salva! Atenção ao Setor de Materiais',
+      html: `<p class="mb-2">${msgMateriais}</p><p class="small text-muted mb-0">Quando for entregar o contrato físico à Secretaria, clique em <strong>Gerar Código</strong> na listagem.</p>`,
+      confirmButtonText: 'CIENTE, ENTENDI', confirmButtonColor: '#ff6b00', allowOutsideClick: false
+    });
+  }
+
+  async function gerarCodigoEntrega(matId) {
+    if (!(await EducNotify.confirmar('Gerar Código de Entrega?', `Confirma a entrega física da matrícula <strong>#${esc(matId)}</strong> à Secretaria?`, 'Gerar Código Agora', '#ff6b00'))) return;
+    const res = await EducAPI.call({ action: 'gerar_codigo_entrega', matricula_id: matId }, 'Gerando código...');
+    if (!res) return;
+    if (!res.ok) return EducNotify.erro('Erro', res.msg);
+    exibirProtocoloBonito('Código de Entrega Gerado!', `Registrado em ${fmtDH(res.data_entrega)}. Informe este código à Secretaria.`, res.codigo);
+    carregarComercial();
+  }
+
+  async function gerarCodigoDevolucao(matId) {
+    if (!(await EducNotify.confirmar('Gerar Código de Devolução?', `Confirme apenas quando a documentação corrigida da matrícula <strong>#${esc(matId)}</strong> estiver sendo efetivamente entregue à Secretaria.`, 'Gerar Código Agora', '#ff6b00'))) return;
+    const res = await EducAPI.call({ action: 'gerar_codigo_devolucao_comercial', matricula_id: matId }, 'Gerando código de devolução...');
+    if (!res) return;
+    if (!res.ok) return EducNotify.erro('Erro', res.msg);
+    exibirProtocoloBonito('Código de Devolução Gerado!', `Entrega efetiva registrada em ${fmtDH(res.data_devolucao)}. Informe este código à Secretaria.`, res.novo_codigo_entrega);
+    carregarComercial();
+  }
+
+  async function excluirRascunho(matId) {
+    if (!(await EducNotify.confirmar('Excluir matrícula #' + matId + '?', 'Esta matrícula ainda não teve código gerado e será removida.', 'Sim, excluir', '#dc3545'))) return;
+    const res = await EducAPI.call({ action: 'excluir_matricula_comercial', matricula_id: matId }, 'Excluindo...');
+    if (res && res.ok) { EducNotify.toast(res.msg); carregarComercial(); } else if (res) EducNotify.erro('Erro', res.msg);
+  }
+
+  function verDetalhesComercial(matId) {
+    const m = MATRICULAS.find(x => String(x.matricula_id) === String(matId));
+    if (!m) return;
+    EducNotify.info('Matrícula #' + esc(m.matricula_id), `
+      <div class="text-start small">
+        <p class="mb-1"><strong>Data da Matrícula:</strong> ${fmtDataBR(m.data_matricula)} | <strong>Vendedor:</strong> ${esc(m.vendedor_venda || '-')}</p>
+        <p class="mb-1"><strong>Taxa:</strong> ${m.taxa_houve === 'SIM' ? formatarFormaPagamento(m.taxa_forma) + ' — R$ ' + esc(m.taxa_valor) : 'Isento'}</p>
+        <p class="mb-1"><strong>Material:</strong> ${m.material_houve === 'SIM' ? formatarFormaPagamento(m.material_forma) + ' — R$ ' + esc(m.material_valor) : 'Campanha: ' + esc(m.material_campanha || '-')}</p>
+        ${m.motivo_devolucao_atual ? `<div class="alert alert-danger py-2 mt-2 mb-0"><strong>Motivo devolução:</strong> ${esc(m.motivo_devolucao_atual)}</div>` : ''}
+      </div>`);
+  }
+
+  function abrirModalCorrigir(matId) {
+    const m = MATRICULAS.find(x => String(x.matricula_id) === String(matId));
+    if (!m) return;
+    COR_MAT_ATUAL = m;
+    document.getElementById('formCorrigir').reset();
+    document.getElementById('corMatId').value = matId;
+    document.getElementById('corMatTit').textContent = matId;
+    let itens = []; try { itens = JSON.parse(m.itens_devolucao_json || '[]'); } catch { itens = []; }
+    COR_ITENS_ATUAIS = itens;
+
+    const listaHtml = itens.length ? '<ul class="mb-1 ps-3">' + itens.map(k => `<li><strong>${esc(LABELS_PENDENCIAS[k] || k)}</strong></li>`).join('') + '</ul>' : '';
+    document.getElementById('corMotivoBox').innerHTML = `<div class="fw-bold mb-1"><i class="fa-solid fa-triangle-exclamation me-1"></i>Pendências sinalizadas pela Secretaria:</div>${listaHtml}<div class="mt-1"><strong>Detalhe:</strong> ${esc(m.motivo_devolucao_atual || 'Regularizar itens acima.')}</div>`;
+
+    const temTaxa = itens.includes('taxa'), temMat = itens.includes('material'), docsOutros = itens.filter(k => k !== 'taxa' && k !== 'material');
+    document.getElementById('corBlocoTaxa').classList.toggle('d-none', !temTaxa);
+    if (temTaxa) { document.getElementById('corTaxaForma').value = m.taxa_forma || 'ISENTO'; document.getElementById('corTaxaValor').value = m.taxa_valor || ''; document.getElementById('corTaxaComp').value = m.taxa_comprovante || ''; }
+    document.getElementById('corBlocoMaterial').classList.toggle('d-none', !temMat);
+    if (temMat) { document.getElementById('corMatInfo').value = m.material_houve === 'SIM' ? (m.material_forma || '') : (m.material_campanha || ''); document.getElementById('corMatValor').value = m.material_valor || ''; document.getElementById('corMatComp').value = m.material_comprovante || ''; }
+    document.getElementById('corBlocoDocs').classList.toggle('d-none', docsOutros.length === 0);
+    document.getElementById('corDocsLista').innerHTML = docsOutros.map(k => `<div class="form-check"><input class="form-check-input cor-doc-chk" type="checkbox" id="chk_cor_${k}" required><label class="form-check-label small fw-semibold" for="chk_cor_${k}">Pendência corrigida: ${esc(LABELS_PENDENCIAS[k] || k)}</label></div>`).join('');
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCorrigir')).show();
+  }
+
+  async function sinalizarCorrecaoComercial(e) {
+    if (e) e.preventDefault();
+    if (!(await EducNotify.alertaObrigatorioCGD())) return;
+    const payload = { action: 'sinalizar_correcao_comercial', matricula_id: document.getElementById('corMatId').value, nota_correcao: document.getElementById('corNota').value.trim() };
+    if (COR_ITENS_ATUAIS.includes('taxa')) { payload.taxa_forma = document.getElementById('corTaxaForma').value; payload.taxa_valor = document.getElementById('corTaxaValor').value; payload.taxa_comprovante = document.getElementById('corTaxaComp').value; }
+    if (COR_ITENS_ATUAIS.includes('material')) {
+      if (COR_MAT_ATUAL && COR_MAT_ATUAL.material_houve === 'SIM') payload.material_forma = document.getElementById('corMatInfo').value;
+      else payload.material_campanha = document.getElementById('corMatInfo').value;
+      payload.material_valor = document.getElementById('corMatValor').value; payload.material_comprovante = document.getElementById('corMatComp').value;
+    }
+    const res = await EducAPI.call(payload, 'Sinalizando correção...');
+    if (!res) return;
+    if (!res.ok) return EducNotify.erro('Erro', res.msg);
+    bootstrap.Modal.getInstance(document.getElementById('modalCorrigir')).hide();
+    EducNotify.toast('Correção sinalizada! Gere o código de devolução quando for entregar à Secretaria.', 'success');
+    carregarComercial();
+  }
+
+  function abrirModalRelatorioComercial(tipo) {
+    document.getElementById('relTipo').value = tipo;
+    ['relDataIni','relDataFim','relMat','relAluno','relColab'].forEach(id => document.getElementById(id).value = '');
+    const sel = document.getElementById('relStatus');
+    if (tipo === 'COMERCIAL') sel.innerHTML = '<option value="">Todas as situações</option><option value="CADASTRADA_COMERCIAL">Cadastrada</option><option value="AGUARDANDO_RECEBIMENTO">Aguardando Secretaria</option><option value="DEVOLVIDA_COMERCIAL">Devolvida</option><option value="PENDENCIA_CORRIGIDA_COMERCIAL">Correção Sinalizada</option><option value="APROVADA">Aprovada</option>';
+    else sel.innerHTML = '<option value="">Todas as situações</option><option value="sem pendências">Concluído sem pendências</option><option value="com pendências">Concluído com pendências</option>';
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalRelatorioPDF')).show();
+  }
+
+  function exportarPDFComercial() {
+    const tipo = document.getElementById('relTipo').value, dIni = document.getElementById('relDataIni').value, dFim = document.getElementById('relDataFim').value;
+    const fMat = document.getElementById('relMat').value.trim().toLowerCase(), fAlu = document.getElementById('relAluno').value.trim().toLowerCase();
+    const fCol = document.getElementById('relColab').value.trim().toLowerCase(), fSt = document.getElementById('relStatus').value.toLowerCase();
+    const noPeriodo = (iso) => { if (!dIni && !dFim) return true; if (!iso) return false; const d = String(iso).split('T')[0]; return (!dIni || d >= dIni) && (!dFim || d <= dFim); };
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'landscape' });
+    doc.setFontSize(14); doc.setTextColor(255, 107, 0);
+    doc.text('EDUC CENTRO DE ENSINO — RELATÓRIO GERÊNCIA COMERCIAL', 14, 15);
+    doc.setFontSize(9); doc.setTextColor(80);
+    doc.text(`Emitido em: ${new Date().toLocaleString('pt-BR')} | Tipo: ${tipo} | Período: ${dIni ? fmtDataBR(dIni) : 'Início'} até ${dFim ? fmtDataBR(dFim) : 'Hoje'}`, 14, 21);
+
+    let head = [], body = [];
+    if (tipo === 'COMERCIAL') {
+      head = [['Matrícula', 'Comp.', 'Vendedor', 'Taxa', 'Material / Campanha', 'Status', 'Protocolo']];
+      body = MATRICULAS.filter(m => noPeriodo(m.data_entrega || m.data_cadastro) && (!fMat || String(m.matricula_id).toLowerCase().includes(fMat)) && (!fAlu || String(m.aluno_nome || '').toLowerCase().includes(fAlu)) && (!fCol || String(m.vendedor_venda || '').toLowerCase().includes(fCol)) && (!fSt || String(m.status_atual || '').toLowerCase() === fSt))
+        .map(m => ['#' + m.matricula_id, obterCompetenciaInfo(m.data_matricula || m.data_cadastro).label, m.vendedor_venda || '-', m.taxa_houve === 'SIM' ? `${formatarFormaPagamento(m.taxa_forma)} R$ ${m.taxa_valor}` : 'Isento', m.material_houve === 'SIM' ? `${formatarFormaPagamento(m.material_forma)} R$ ${m.material_valor}` : (m.material_campanha || 'Sem venda'), m.status_atual, m.protocolo_ativo ? m.protocolo_ativo.codigo : '-']);
+    } else {
+      head = [['Matrícula', 'Aluno', 'Colaborador', 'Data', 'Situação', 'Divergências']];
+      body = POS_VENDAS.filter(p => noPeriodo(p.data_hora_pv) && (!fMat || String(p.matricula_id).toLowerCase().includes(fMat)) && (!fAlu || String(p.aluno_nome || '').toLowerCase().includes(fAlu)) && (!fCol || String(p.responsavel_atendimento || '').toLowerCase().includes(fCol)) && (!fSt || String(p.status_pv || '').toLowerCase().includes(fSt)))
+        .map(p => {
+          let dTxt = 'Nenhuma divergência';
+          try { const d = JSON.parse(p.divergencias_json || '[]'); if (d.length) dTxt = d.map(x => `${x.label || x.item}: ${x.correto || x.nota}`).join('; '); } catch (e) {}
+          return ['#' + p.matricula_id, p.aluno_nome || '-', p.responsavel_atendimento || '-', fmtDH(p.data_hora_pv), p.status_pv || '-', dTxt];
+        });
+    }
+
+    if (!body.length) return EducNotify.erro('Sem registros', 'Nenhum registro encontrado com os filtros informados.');
+    doc.autoTable({ head, body, startY: 26, styles: { fontSize: 8 }, headStyles: { fillColor: [255, 107, 0] } });
+    doc.save(`Educ_Comercial_${tipo}_${new Date().toISOString().slice(0,10)}.pdf`);
+    bootstrap.Modal.getInstance(document.getElementById('modalRelatorioPDF')).hide();
+    EducNotify.toast('Relatório PDF gerado com sucesso!', 'success');
+  }
+</script>
+</body>
+</html>
